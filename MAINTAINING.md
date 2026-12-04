@@ -7,7 +7,7 @@ the shipped skill does not mention it.
 
 - Push with `scripts/push.sh`, never a bare `git push`. It takes deliciousmonster's token for that
   one command and checks the account, that `origin` is
-  `https://github.com/deliciousmonster/employmentcrew.git`, and that the repository is private. It
+  `https://github.com/deliciousmonster/employmentcrew.git`, and that the repository is public or private. It
   refuses to run when `gh` has no login for deliciousmonster.
 - The machine's active `gh` login may be another persona (helpfulsoftwarecrew), which is why the
   script exists.
@@ -15,7 +15,7 @@ the shipped skill does not mention it.
   `helpfulsoftwarecrew <328022287+helpfulsoftwarecrew@users.noreply.github.com>`, set per command
   with `-c user.name= -c user.email=`, with no Co-Authored-By line or session trailer. That is the
   author only; the push still acts as deliciousmonster through `scripts/push.sh`. Never add another
-  remote. The repository stays private.
+  remote. The repository is public (owner, 2026-12-04).
 
 ## Crew changes
 

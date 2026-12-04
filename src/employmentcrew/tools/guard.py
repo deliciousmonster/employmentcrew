@@ -1,14 +1,14 @@
 # Claude Code's PreToolUse hook for /employ, in any permission mode, from the .claude/roles.json `employmentcrew
 # render` writes: the never-list from inside a workspace, a role's reach to its capabilities, no resume PDF
 # uploaded until ats_check has passed on that file, and the alerts reader archiving only the job-alert mail
-# `scouts filter` read. Imports only crewkit.guard and upload.py.
+# `scouts filter` read. Imports only crewkit.hook and upload.py.
 import datetime
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from crewkit.guard import denial, deny, rule_matches
+from crewkit import hook
 
 try:
     from employmentcrew.tools.upload import cache_dir
@@ -70,18 +70,18 @@ def is_resume(path: str) -> bool:
     return path.lower().endswith(".pdf") and "resume" in Path(path).name.lower()
 
 
-def pre(event: dict, policy: dict) -> str | None:
-    """The reason to deny this call, or None."""
-    command = (event.get("tool_input") or {}).get("command", "")
-    if event.get("agent_id") and event.get("tool_name") == "Bash" and (
-            rule := next((r for r in policy.get("subagents_never") or [] if rule_matches(r, "Bash", command)), None)):
-        return f"`{rule}` is on the crew's subagent never-list (tools.yaml); only the Lead does it, on the owner's word."
-    reason = denial(event, policy, policy["workspace"])
+def archive_check(event: dict, policy: dict) -> str | None:
+    """An alerts-only role archives only the alert mail `scouts filter` read."""
     agent = policy["agents"].get(event.get("agent_type") or "") or {}
-    if not reason and agent.get("archive") == "alerts" and event.get("tool_name") in ARCHIVE:
+    if agent.get("archive") == "alerts" and event.get("tool_name") in ARCHIVE:
         return archive_denial(event)
-    if reason or event.get("tool_name") != UPLOAD:
-        return reason
+    return None
+
+
+def upload_check(event: dict, policy: dict) -> str | None:
+    """No resume PDF is uploaded until ats_check has passed on that very file."""
+    if event.get("tool_name") != UPLOAD:
+        return None
     for path in filter(is_resume, (event.get("tool_input") or {}).get("paths") or []):
         if not Path(path).is_file() or not (passes() / digest(path)).is_file():
             return (f"{Path(path).name} has no passing ats_check: run `ats_check.py <resume.pdf> <resume.md>` on the "
@@ -89,15 +89,17 @@ def pre(event: dict, policy: dict) -> str | None:
     return None
 
 
+CHECKS = (archive_check, upload_check)
+
+
+def pre(event: dict, policy: dict) -> str | None:
+    """The reason to deny this call, or None: crewkit's guard (crewkit.hook.pre), then this crew's checks."""
+    return hook.pre(event, policy, CHECKS)
+
+
 def main(argv=None) -> int:
-    try:
-        event, policy = json.load(sys.stdin), json.loads(ROLES.read_text())
-    except (OSError, ValueError):
-        return 0  # a backstop fails open; the flows still bind
-    reason = pre(event, policy)
-    if reason:
-        print(deny(reason))
-    return 0
+    """PreToolUse is the only event this crew hooks, so every call is a `pre`."""
+    return hook.main(ROLES, ["pre"], checks=CHECKS)
 
 
 if __name__ == "__main__":

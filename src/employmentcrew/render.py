@@ -51,7 +51,7 @@ RULES = """## Working as a subagent
   write only what your flow names.
 - Use only the tools your flow's **Tools:** line names; a **Tools (lead):** line is the Lead's steps, which
   you return to the Lead rather than attempt.
-""" + kit.SUBAGENT_TARGET + "\n" + kit.BACKGROUND
+""" + kit.SUBAGENT_TARGET + "\n" + kit.BACKGROUND + "\n" + kit.WORKTREES
 
 
 def load() -> dict:

@@ -1,13 +1,27 @@
 # employmentcrew
 
-A job-search crew, run as `/employ` from any Claude Code session. The skill lives in
-`skills/employ/` and is symlinked to `~/.claude/skills/employ`.
+A job-search crew, run as `/employ` from a Claude Code session. It is built on
+[crewkit](https://github.com/deliciousmonster/crewkit), which installs and upgrades it and supplies its renderer and guard.
 
 ## Quickstart
 
-Needs macOS or Linux, [uv](https://docs.astral.sh/uv/) and git; uv fetches `deliciousmonster/crewkit`,
-which is public, on first run. Optional: poppler (`brew install poppler`) for the ATS check, Chrome or Chromium for the PDF
-build, and the Claude in Chrome extension signed in to claude.ai for LinkedIn and Greenhouse.
+Once crewkit is installed (it's one `curl`, then `crewkit` in your agent; see [Getting started](https://github.com/deliciousmonster/crewkit#getting-started)),
+type this in Claude Code:
+
+```
+/crewkit install deliciousmonster/employmentcrew
+```
+
+crewkit clones the crew at its newest release and shows you everything it would add to your agent. It installs
+only on your yes, after the crew's tests pass. Restart Claude Code, then run `/employ <folder>` with the folder that
+holds your resume. `/crewkit upgrade employmentcrew` and `/crewkit uninstall employmentcrew` manage it from there.
+
+It needs macOS or Linux, with git and [uv](https://docs.astral.sh/uv/). Poppler (`brew install poppler`) runs the
+ATS check and Chrome builds the PDF. The Claude in Chrome extension, signed in to claude.ai, drives LinkedIn and
+Greenhouse, so those flows need Claude Code. On Codex, Cursor, opencode or
+Gemini CLI the crew installs with its guard advisory and without them (crewkit's [Agents](https://github.com/deliciousmonster/crewkit#agents)).
+
+Without crewkit, from a clone:
 
 1. Clone it anywhere and install the skill (or open Claude Code in the clone and say "install the
    skill"):
@@ -74,6 +88,19 @@ skills/employ/             the Claude Code runtime: SKILL.md (the Lead's rules),
 templates/workspace/       what `workspace.py init` copies into a new folder
 tests/                     unittest; fixtures/workdir is a fictional owner's folder
 ```
+
+## Models and billing
+
+Each role runs at a tier: the Lead, the Tailor and the Writer at `deep` (Opus), the Alerts reader at `light`
+(Haiku), and the rest at `standard` (Sonnet). `src/employmentcrew/config/models.yaml` says which model each tier
+means. To move a role or one task to another model or provider, give it a `model:` in `agents.yaml` or
+`tasks.yaml` (`light`, `openai:standard`, `openai/<model id>`; crewkit's [Models and billing](https://github.com/deliciousmonster/crewkit#models-and-billing)),
+then run `employmentcrew render` and the tests. A role at another provider still runs as a Claude subagent, so the
+guard checks its tools, and hands its drafting and judging to its model through `crewkit model run`.
+`crewkit model show <clone>` lists every role's model.
+
+Run as `/employ`, the crew bills whatever Claude Code is signed in with, which is your Claude plan unless it uses
+an API key. Headless runs bill the backend below.
 
 ## Two runtimes, one config
 

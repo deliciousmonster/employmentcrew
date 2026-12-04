@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 from crewkit import agents as kit
 from crewkit import lint
+from crewkit import models
 from crewkit import render as ck
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,15 +86,19 @@ def brief_file(c, role) -> str:
                              "it. If the work is large enough to split, say so in your report and the Lead decides."])
     voice = ["", "Before drafting any prose, read `{crew_path}/knowledge/voice.md` and `<ws>/voice/voice.md`; the "
              "owner's wins where it is more specific."] if "voice" in spec.get("knowledge", []) else []
-    return "\n".join([*ck.opening(NOTICE, agent, fill), "", "## Your flows", "", flows, *voice, *parallel, "",
+    choice = models.for_role(c["models"], c["agents"], role)
+    bridge = ["", models.bridge(choice)] if choice.provider != "anthropic" else []
+    return "\n".join([*ck.opening(NOTICE, agent, fill), "", "## Your flows", "", flows, *voice, *parallel, *bridge, "",
                       *ck.capabilities_section(c["tools"], role, fill), "", RULES, ""]).replace("{crew_path}", "<crew>")
 
 
 def agent_file(c, role) -> str:
     """The thin subagent: what Claude Code caches per session, and a pointer to the brief it never caches."""
     agent, spec = c["agents"][role], c["crew"]["roles"][role]
-    return ck.pointer(PREFIX + kit.kebab(role), fill(spec["claude_code"]["description"]),
-                      kit.model(c["models"], agent["tier"]), f"{{crew_path}}/{BRIEFS}/{kit.kebab(role)}.md", NOTICE)
+    choice = models.for_role(c["models"], c["agents"], role)
+    claude = choice.model if choice.provider == "anthropic" else kit.model(c["models"], agent["tier"])
+    return ck.pointer(PREFIX + kit.kebab(role), fill(spec["claude_code"]["description"]), claude,
+                      f"{{crew_path}}/{BRIEFS}/{kit.kebab(role)}.md", NOTICE)
 
 
 def roles_file(c) -> str:

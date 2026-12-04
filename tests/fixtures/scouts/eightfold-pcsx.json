@@ -1,0 +1,52 @@
+{
+ "status": 200,
+ "error": null,
+ "data": {
+  "positions": [
+   {
+    "id": 1970000000041740,
+    "displayJobId": "200000282",
+    "name": "Senior Director, Widget Development, Quality & Technology",
+    "locations": [
+     "United States, Multiple Locations, Multiple Locations"
+    ],
+    "standardizedLocations": [
+     "US"
+    ],
+    "postedTs": 1792525528,
+    "solrScore": null,
+    "stars": 0,
+    "department": "Widget Engineering",
+    "creationTs": 1792107862,
+    "isHot": 0,
+    "workLocationOption": "onsite",
+    "locationFlexibility": null,
+    "atsJobId": "200000282",
+    "positionUrl": "/careers/job/1970000000041740"
+   },
+   {
+    "id": 1970000000004821,
+    "displayJobId": "200000335",
+    "name": "Key Account Technology - Strategist",
+    "locations": [
+     "United States, Multiple Locations, Multiple Locations"
+    ],
+    "standardizedLocations": [
+     "US"
+    ],
+    "postedTs": 1793028043,
+    "solrScore": null,
+    "stars": 0,
+    "department": "Key Account Technology",
+    "creationTs": 1790022887,
+    "isHot": 0,
+    "workLocationOption": "onsite",
+    "locationFlexibility": null,
+    "atsJobId": "200000335",
+    "positionUrl": "/careers/job/1970000000004821"
+   }
+  ],
+  "count": 19
+ },
+ "metadata": null
+}

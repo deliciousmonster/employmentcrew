@@ -1,0 +1,35 @@
+{
+ "hits": 3,
+ "jobs": [
+  {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "id_icims": "10000207",
+   "title": "Principal Solutions Architect, Widgets & Gadgets",
+   "job_path": "/en/jobs/10000207/principal-solutions-architect-widgets-gadgets",
+   "location": "US, TX, Springfield",
+   "normalized_location": "Springfield, Texas, USA",
+   "posted_date": "August  7, 2026",
+   "company_name": "Acme Web Services, Inc."
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "id_icims": "10000798",
+   "title": "Principal Solutions Architect, Sprockets , Sprockets",
+   "job_path": "/en/jobs/10000798/principal-solutions-architect-sprockets-sprockets",
+   "location": "US, NY, Shelbyville",
+   "normalized_location": "Shelbyville, New York, USA",
+   "posted_date": "July 15, 2026",
+   "company_name": "Acme Web Services, Inc."
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "id_icims": "10000716",
+   "title": "Principal Solutions Architect, Overseas Tech",
+   "job_path": "/en/jobs/10000716/principal-solutions-architect-overseas-tech",
+   "location": "TH, 10, Ogdenville",
+   "normalized_location": "Ogdenville, THA",
+   "posted_date": "October 13, 2026",
+   "company_name": "Acme Web Services (Thailand) Limited"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+# The sentences resume summaries are composed from. A base spec's `summary:` lists their ids; a
+# tailored resume adds a sentence for its posting here first (approved, citing its facts), then
+# lists it.
+sentences: []

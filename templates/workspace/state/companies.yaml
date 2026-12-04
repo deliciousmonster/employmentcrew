@@ -1,0 +1,10 @@
+# The company boards this search reads, by name: `board` is what `employmentcrew scouts run` reads
+# (an <ats>:<slug> the crew's knowledge/catalog.yaml `boards:` knows), `tags` group them in the
+# start-of-run survey, `added` is the day of the first read, and `budget` (seconds, optional) reads
+# that board's queries in rotation. state/targets.yaml's `companies:` names entries here; a company
+# found during a run (`scouts company <url>`) is added here with its date.
+#
+# e.g.
+#   acme: {name: Acme, board: "greenhouse:acme", tags: [database], added: 2026-01-15}
+#   globex: {name: Globex, board: "workday:globex.wd5/GlobexCareers", tags: [cloud], added: 2026-01-15, budget: 60}
+companies: {}

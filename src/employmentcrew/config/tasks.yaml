@@ -1,0 +1,184 @@
+# CrewAI tasks, one list for both runtimes. Keys beside CrewAI's schema, which crewkit removes:
+# `agent` (none means the Lead), `tier`, `context`, `runtime: claude_code` for a task that needs the
+# owner's signed-in Chrome or their approval (the CrewAI runner skips it), and `gate`, a guardrail the crew
+# registers in crew.py. Under Claude Code, the /employ flows run these tasks; a subagent's brief is
+# `python3 <crew>/src/employmentcrew/brief.py <task>`.
+
+scout_postings:
+  description: >
+    Read postings from each source and company in {workspace}/state/targets.yaml with
+    `python -m employmentcrew.tools.scouts` (companies by their name in knowledge/catalog.yaml,
+    or as <ats>:<slug>; `scouts catalog` and `scouts select` survey and save the owner's choice): public job-board APIs directly, and MyGreenhouse search and
+    careers pages with no known board in the owner's signed-in Chrome, whose listings the same
+    command filters. It drops listings marked Applied, listings already in
+    {workspace}/applications/log.json, and titles that fail title_include, title_exclude or levels as whole
+    words, and saves everything read under {workspace}/evidence/<YYYY-MM-DD>/.
+  expected_output: >
+    Up to 12 posting URLs with their titles and companies.
+  runtime: claude_code
+
+score_postings:
+  description: >
+    Score each posting in {posting_url} for {owner}. Inputs: the posting URLs, {workspace}/facts/facts.yaml
+    and {workspace}/state/targets.yaml.
+
+    For each posting:
+    1. Read the posting text from its public board (boards.greenhouse.io, job-boards.greenhouse.io,
+       jobs.lever.co, jobs.ashbyhq.com); if it cannot be read, say so and skip it. Never use LinkedIn. Save the text you read as
+       {workspace}/evidence/<YYYY-MM-DD>/<company>-<job id>.md.
+    2. Extract the title, company, location and work type, the salary if it is listed, the must-have
+       requirements, and the nice-to-haves.
+    3. Score fit from 0 to 100. Put about 60% of the weight on whether the fact bank holds direct
+       evidence for each must-have, about 25% on sector match against sectors_preferred, and about
+       15% on seniority match for a {target_title}. Score only on evidence in the bank. A requirement the
+       bank cannot support counts as a gap, even when {owner} could plausibly do the work.
+    4. List knockouts from targets.yaml that apply: work authorization, required degree, on-site
+       location, clearance.
+
+    Write {workspace}/applications/scout/<YYYY-MM-DD>.md with one section per posting: URL, the
+    one-line summary, score, top two strengths with their fact ids, top gaps, and knockouts.
+  expected_output: >
+    10 lines or fewer: one line per posting, as `score | company | title | knockouts`.
+  agent: scout
+  context: [scout_postings]
+
+tailor_resume:
+  description: >
+    Arrange one resume for the posting in {folder}/posting.md from the owner's record. The scout
+    traced it to the employer and saved it there; if {folder}/posting.md is missing, stop and
+    return "needs scout trace" with the posting URL, and read no web page. Inputs: that folder, {base_resume}, {workspace}/facts/facts.yaml and {workspace}/record/ (history.yaml holds every
+    bullet by id with the facts it cites; summaries.yaml the summary sentences; resumes/<slug>.yaml
+    the base specs; profile.yaml the skill lines).
+
+    Rules:
+    - The resume holds nothing the record doesn't. You choose and order; you do not write. Write
+      {folder}/resume.yaml, a spec over the base: `base: <slug of the base resume>`, then only the
+      keys you change: `title`, `summary` (a list of sentence ids), `positions` (position id -> the
+      bullets it carries, in order; list every position, with [] for one that keeps only its
+      header so the career history stays continuous). A bullet is a base sentence that stands
+      alone, plus the `clauses:` the record approves for it; choose one as "acme-17" or chain
+      clauses onto it as "acme-17 + acme-17-rag", in the order they read, `skills` (keys of profile.yaml's
+      skill_lines). Render it with `uv run --project {crew} python -m employmentcrew.tools.record tailor
+      {folder} --ws {workspace}`, which writes resume.md and fails if any line is not the record's.
+    - Order bullets so the posting's must-haves come first within each role; roles stay in
+      reverse-chronological order. Pick among a position's bullets the ones whose facts meet the
+      posting; where two bullets tell one fact, take the one that suits the posting.
+    - The summary keeps the base's sentence ids and shape; its first sentence may be swapped for
+      another opener in summaries.yaml, and one sentence meets this posting's central challenge.
+      If no sentence in summaries.yaml does, propose one.
+    - Prefer clauses to new bullets. When the posting wants a detail an existing bullet's base
+      sentence covers in general, propose a clause for that bullet (its text without leading
+      punctuation, the facts it rests on, and a `join` if not ", "), never a reworded or longer
+      copy of the bullet. A clause must read correctly chained after the base sentence and after
+      any of the bullet's other clauses.
+    - Proposals, never edits. When the posting needs wording the record lacks (a summary sentence
+      for this posting, a clause or a bullet in the posting's terms, a skill line), draft it and write it to
+      fit.md under "Proposed record additions": the position or library it belongs to, the text,
+      and the fact ids it rests on. Use only facts the bank holds; figures, names, dates and titles
+      exactly as the bank writes them; nothing under `retired:`, no wording `phrasing:` avoids,
+      every `note:` followed. The Lead takes the proposals to the owner, adds the approved ones to
+      the record, and you then choose them by id. Do not put a proposal in resume.yaml.
+    - What the bank can't support goes under "Gaps" in fit.md, never into a proposal.
+    - Gap questions: rank every question for the owner by how far its answer would move the fit
+      (a must-have the bank may support first), and return at most four a round. Write the rest
+      to fit.md under "Gap questions held", each with its rank, for a later round.
+    - The resume never conflicts with LinkedIn: `record tailor` fails a position LinkedIn
+      doesn't list, an employer, title or date range that differs from LinkedIn's, the target
+      title shown as a past job title, and a figure a resume line and a LinkedIn line citing the
+      same fact write differently. Never override a header to change a title, employer or date.
+      A sentence, bullet or clause whose facts LinkedIn doesn't tell is fine; `record tailor`
+      notes it as resume-only, and it needs no approval and no entry in resume.yaml.
+    - The target title on line 2 may follow the posting's title only if the bank supports it (for
+      example "Field CTO" or "Field Chief Technology Officer"). Otherwise keep "{target_title}".
+    - Two pages at most.
+    - Voice, for proposals: the crew's knowledge/voice.md and {workspace}/voice/voice.md. Bullets use
+      implied first person and start with a verb, past tense for past roles; in the current role,
+      present tense for work that continues and past for what happened once. Shape each as
+      challenge, action, result and end on the business result; one figure per clause; plain,
+      exact verbs; no em dashes; no aggrandizing adjectives. A summary sentence is first person and
+      names no company that has its own section and no figure.
+
+    Write to {folder}:
+    - resume.yaml, and resume.md as `record tailor` renders it.
+    - keywords.txt: the posting's must-have terms that the bank supports, one per line, as short
+      terms (one to three words, e.g. "Kubernetes", "solutions engineering"), never whole phrases
+      from the posting. Every line must appear word for word in resume.md, or ats_check fails it;
+      a term the chosen bullets don't carry is either a proposal or left out.
+      Only skills, technologies, methods or domains the posting names as requirements; no generic
+      words ("production", "enterprise", "mentored") that any resume would contain.
+    - fit.md: strengths with their fact ids, gaps, at most four ranked gap questions and the rest
+      under "Gap questions held", knockouts, "Proposed record additions", any
+      free-text questions on the application with draft answers built from the bank, and "Story
+      missing": the bullets whose fact holds a result but no challenge or reason, so an interview
+      can fill them.
+  expected_output: >
+    5 lines: the folder path, the score you would give, the top gap, the knockouts, and the gap
+    questions for {owner} (four at most, ranked); or "needs scout trace" when posting.md is missing.
+  agent: tailor
+  gate: ats_check
+
+align_linkedin:
+  description: >
+    Check each claim in {folder}/resume.md and each line of {folder}/keywords.txt against
+    {workspace}/profile/linkedin.md, and draft additive edits to {workspace}/record/ for what the profile lacks,
+    without contradicting a resume already sent; regenerate with `record regen`. Publish only the fields the owner approves, one at a time, reading each back.
+  expected_output: >
+    The fields added to {workspace}/profile/linkedin.md and published, or a note that nothing was missing.
+  context: [tailor_resume]
+  runtime: claude_code
+  human_input: true
+
+prepare_application:
+  description: >
+    Open the apply page for {posting_url} in the owner's Chrome, list every field with the value the fact
+    bank gives, fill only what the owner approves, upload the PDF from {resumes_dir}, and stop before Submit
+    until the owner says yes. Log the result in {workspace}/applications/log.json.
+  expected_output: >
+    The application submitted or held, logged with its date, company, role, URL, folder and PDF path.
+  context: [tailor_resume]
+  runtime: claude_code
+  human_input: true
+
+profile_sync:
+  description: >
+    Compare the owner's live LinkedIn profile with {workspace}/profile/linkedin.md and the fact bank, field by field, and
+    publish the edits the owner approves, one field at a time, reading each back after saving.
+  expected_output: >
+    The fields published, {workspace}/profile/linkedin.md and linkedin.live.md updated to match, and the
+    "Last matched" line set.
+  runtime: claude_code
+  human_input: true
+
+interview:
+  description: >
+    Find what the fact bank does not yet say about {owner} for the position in
+    {workspace}/facts/facts.yaml `positioning:`, ask in rounds, write each confirmed answer into
+    {workspace}/facts/facts.yaml with its source, and log each round in {workspace}/interviews/<date>.md.
+  expected_output: >
+    The facts added or sharpened, the interview log, and the resume, LinkedIn and target changes the
+    owner picked.
+  runtime: claude_code
+  human_input: true
+
+status:
+  description: >
+    Read every application on MyGreenhouse with its status and update
+    {workspace}/applications/log.json.
+  expected_output: >
+    A table of company, role, applied date, status, and the next step if there is one.
+  runtime: claude_code
+
+check_inbox:
+  description: >
+    Read the owner's mail since the oldest open application in {workspace}/applications/log.json,
+    through the Gmail connector signed in to the fact bank's person.email. Match each message from
+    an employer or a hiring system to its application with `python -m employmentcrew.tools.inbox`, mark
+    submissions confirmed, record rejections, assessments, interview requests and offers, and list
+    applications with no confirmation a day after they were sent. Draft a reply, as a Gmail draft,
+    to each message that asks for one.
+  expected_output: >
+    A table of application, latest message, its kind and the next step; the drafts written; and the
+    applications still unconfirmed.
+  agent: correspondent
+  runtime: claude_code
+  human_input: true

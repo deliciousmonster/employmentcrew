@@ -1,0 +1,24 @@
+{
+ "total": 2,
+ "jobPostings": [
+  {
+   "title": "Solutions Architect",
+   "externalPath": "/job/Taiwan-Ogdenville/Solutions-Architect_JR1000086",
+   "locationsText": "Taiwan, Ogdenville",
+   "postedOn": "Posted 30+ Days Ago",
+   "bulletFields": [
+    "JR1000086"
+   ]
+  },
+  {
+   "title": "Solutions Architect",
+   "externalPath": "/job/Australia-Shelbyville/Solutions-Architect_JR1000325",
+   "locationsText": "2 Locations",
+   "postedOn": "Posted 30+ Days Ago",
+   "bulletFields": [
+    "JR1000325"
+   ]
+  }
+ ],
+ "userAuthenticated": false
+}

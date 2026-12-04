@@ -1,0 +1,24 @@
+# How this workspace is kept. The Lead asks the owner for anything left as ask, once, and records the
+# answer here with the date, and in the journal. Quote what it records: a bare no reads as false.
+#
+# kind is found when the workspace is made: git (the folder is in a git repository), drive (a
+# cloud-synced folder such as Google Drive, kept by the sync alone) or none.
+vcs:
+  kind: {{vcs}}
+  commit: ask
+  push: ask
+  decided:
+
+# Which application mail the Inbox flow archives once the log has filed it. Receipts and security codes
+# by default; add rejection and notice (mail that asks nothing of the owner) to keep only next steps
+# in the inbox.
+inbox:
+  archive: [confirmation, code]
+  # Senders the owner has ruled spam (a job-board's prospecting mail, say): never filed, never
+  # reported as an application the log is missing. Matched on the sender address, e.g. jobgether.com.
+  ignore_senders: []
+
+# The owner's own voice directive, when they keep one (a skill or a style file, e.g.
+# ~/.claude/skills/<name>/SKILL.md): it governs the voice of everything written in their name and
+# wins on diction over the crew's knowledge/voice.md. `workspace.py resolve` prints it. Empty: none.
+voice_directive:

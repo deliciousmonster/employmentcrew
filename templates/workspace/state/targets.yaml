@@ -1,0 +1,59 @@
+# What the scout looks for, and where. Edit freely; the scout reads this at the start of every run.
+# Which sources and companies to read is yours, chosen in a survey at the start of a Scout run
+# from the crew's catalog and your state/companies.yaml (`scouts catalog`) and written here by
+# `scouts select`. How each is read (APIs, URLs, scripts, timings) is the crew's, in its
+# knowledge/catalog.yaml; each company's board is yours, in state/companies.yaml.
+
+# Where each run looks: greenhouse (MyGreenhouse search, in Chrome), hn (Hacker News "Who is
+# hiring?"), himalayas (remote jobs), amazon (amazon.jobs, AWS by default), oracle (Oracle's
+# careers site), apple (jobs.apple.com, US), google (Google Careers, in Chrome), meta (Meta
+# Careers, in Chrome).
+sources: [greenhouse]
+# Company boards scouted every run: a company or careers URL, or <ats>:<slug> for greenhouse,
+# lever, ashby, smartrecruiters, workable, workday (workday:<tenant>.wd<N>/<site>), eightfold
+# (eightfold:<host>/<domain>, e.g. careers.acme.com/acme.com; an instance on the PCSX path adds /pcsx),
+# amazon:<business category> or oracle:<host>/<site>.
+companies: []                          # e.g. [acme, globex, https://example.com, lever:example]
+# The date of the last choice; empty means the next Scout run opens with the full survey.
+sources_decided:
+
+queries: []                            # e.g. [field cto, head of solutions engineering]
+
+# The roles: a listing passes only if its title matches one of these (case-insensitive, whole words, so cto
+# does not pass "Director"),
+title_include: []
+# and none of these.
+title_exclude: [intern, junior, associate]
+# companies never shown, matched as whole words in the company name
+company_exclude: []
+# Seniority, kept apart from the role: with levels set, a title must also name one of them
+# (whole words), unless it matches level_implied, a title that is its own level. Empty: any level.
+levels: []                             # e.g. [svp, vp, vice president, head, director, principal]
+level_implied: []                      # e.g. [field cto, cto]
+# A lower gate at named companies (matched as words in the posting's company); an empty list
+# means any level there. e.g. {globex: [director, principal, senior], acme: []}
+levels_by_company: {}
+# A source that floods the list can be held to more: its titles must also match one of these.
+# title_require: {amazon: [principal, manager, director, head]}
+
+sectors_preferred: []
+
+# Pay: a posting whose USD annual range tops out below this is dropped; hourly, non-USD, ambiguous
+# or missing pay is kept.
+# min_salary: 150000
+# Age: a posting older than this many days is flagged stale, never dropped.
+# max_posting_age_days: 30
+
+location:
+  home:                                # City, ST
+  accept: [remote-us]                  # hybrid/on-site elsewhere is flagged, not dropped
+
+# Knockouts are shown on every posting before the owner approves it.
+knockouts:
+  - work authorization outside the home country
+  - required degree the owner does not hold
+  - on-site outside the home city
+  - required clearance
+
+min_fit_score: 60                      # 0-100; below this the scout drops the listing
+max_per_survey: 8

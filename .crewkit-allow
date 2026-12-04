@@ -1,0 +1,7 @@
+# Addresses the structural check may pass (crewkit 0.17.1): one regex a line, matched against an
+# address. Each is a vendor sender the mail filters search for (inbox.ALERTS, knowledge/catalog.yaml),
+# or the webmail address the outreach gate must refuse; crewkit allows noreply and no-reply already.
+^jobalerts-noreply@linkedin\.com$
+^donotreply@match\.indeed\.com$
+^info@glassdoor\.com$
+^pat@gmail\.com$

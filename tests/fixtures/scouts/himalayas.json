@@ -1,0 +1,91 @@
+{
+ "offset": 0,
+ "limit": 20,
+ "totalCount": 2,
+ "jobs": [
+  {
+   "title": "Solutions Architect (Remote, Mexico)",
+   "excerpt": "About Initrode: Initrode is a widget services partner with a commitment to delivering complex widgets and gadgets to an",
+   "companyName": "Initrode Services",
+   "companySlug": "initrode-services",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Mexico"
+   ],
+   "timezoneRestrictions": [
+    -8,
+    -7,
+    -6,
+    -5
+   ],
+   "categories": [
+    "Solutions-Architect",
+    "Cloud-Architecture",
+    "AWS-Solutions-Architect",
+    "Cloud-Engineer",
+    "Cloud-Migration",
+    "Remote-Solutions-Architect",
+    "Solutions-Development-Architect",
+    "Technical-Solution-Architect",
+    "Technical-Solutions-Architect"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<h3>About Initrode: </h3><div>Initrode is a widget services partner with a commitment to deliver",
+   "pubDate": 1792161109,
+   "expiryDate": 1797345109,
+   "applicationLink": "https://himalayas.app/companies/initrode-services/jobs/solutions-architect-remote-mexico-1000000001",
+   "guid": "https://himalayas.app/companies/initrode-services/jobs/solutions-architect-remote-mexico-1000000001"
+  },
+  {
+   "title": "Solutions Architect",
+   "excerpt": "At Hooli we know that widgets, when made well, make a positive impact for our customers, our employees, and our pl",
+   "companyName": "Hooli",
+   "companySlug": "hooli",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "United Kingdom"
+   ],
+   "timezoneRestrictions": [
+    0
+   ],
+   "categories": [
+    "Solutions-Architect",
+    "Pre-Sales-Architect",
+    "Technical-Sales",
+    "Cloud-Architecture",
+    "Digital-Transformation",
+    "IT-Solutions-Architect",
+    "IT-Solution-Architect",
+    "Technical-Solution-Architect",
+    "Technical-Solutions-Architect",
+    "Solutions-Architecture-Manager",
+    "Chief-Solutions-Architect"
+   ],
+   "parentCategories": [
+    "Developer",
+    "Sales"
+   ],
+   "description": "<p>At <a href=\"https://himalayas.app/companies/hooli\">Hooli</a> we know that work, when done well, makes",
+   "pubDate": 1790850380,
+   "expiryDate": 1796030780,
+   "applicationLink": "https://himalayas.app/companies/hooli/jobs/solutions-architect-1000000002",
+   "guid": "https://himalayas.app/companies/hooli/jobs/solutions-architect-1000000002"
+  }
+ ]
+}

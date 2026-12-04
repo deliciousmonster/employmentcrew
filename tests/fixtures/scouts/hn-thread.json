@@ -1,0 +1,70 @@
+{
+ "author": "whoishiring",
+ "children": [
+  {
+   "id": 40000084,
+   "author": "user1",
+   "created_at": "2026-10-01T15:02:37.000Z",
+   "parent_id": 40000069,
+   "type": "comment",
+   "text": "Acme Learn (Remote US) — Full-Stack Software Engineer — TypeScript &#x2F; Postgres &#x2F; React &#x2F; AI<p>Acme Learn (<a href=\"https:&#x2F;&#x2F;acmelearn.example.com\" rel=\"nofollow\">https:&#x2F;&#x2F;acmelearn.example.com</a>) is an open-source widget platform used by schools across the US (B",
+   "children": []
+  },
+  {
+   "id": 40000093,
+   "author": "user2",
+   "created_at": "2026-10-01T15:02:51.000Z",
+   "parent_id": 40000069,
+   "type": "comment",
+   "text": "Globex (Series B) | ONSITE | Capital City, CA &amp; Shelbyville, NY<p>At Globex, we&#x27;re pursuing the most ambitious technical vision in widgets: fully automatic widgets. Globex is a widget platform transforming how ",
+   "children": []
+  },
+  {
+   "id": 40000109,
+   "author": "user3",
+   "created_at": "2026-10-01T15:03:36.000Z",
+   "parent_id": 40000069,
+   "type": "comment",
+   "text": "Initech Labs | Senior SWE, R&amp;D Engineer, Intelligence Engineer | REMOTE (US Timezones) | Full-time | $150k to $210k Base + Equity + Health<p>Initech builds widget software for enterprises. Our sensors observe widget behavior in situ. From those observations, our pipeline produces a widget inventory and a risk p",
+   "children": []
+  },
+  {
+   "id": 40000115,
+   "author": "user4",
+   "created_at": "2026-10-01T15:04:09.000Z",
+   "parent_id": 40000069,
+   "type": "comment",
+   "text": "Initrode Applications &#x2F; Widgetry | Senior&#x2F;Lead Platform &amp; DevOps Engineer, Senior Frontend Engineer, Senior Full-Stack Engineer | Ogdenville, The Netherlands | HYBRID | DUTCH REQUIRED<p>Please note: working proficiency in Dutch is strictly required for these roles, and we kindly ask for no automated applications. The rest of this post will continue in Dutch.<p>Wij zijn een non-pro",
+   "children": []
+  },
+  {
+   "id": 40000116,
+   "author": "user5",
+   "created_at": "2026-10-01T15:04:11.000Z",
+   "parent_id": 40000069,
+   "type": "comment",
+   "text": "HOOLI | Cloud Engineer, AWS Serverless (TypeScript&#x2F;Node.js) | REMOTE (Germany) | Full-time | €65k–70k | business-fluent German required<p>We build serverless applications on AWS for clients and for our own SaaS products. On client projects, we work directly with their developers and help them understand and maintain what we build.<p>",
+   "children": []
+  },
+  {
+   "id": 40000121,
+   "author": "user6",
+   "created_at": "2026-10-01T15:04:21.000Z",
+   "parent_id": 40000069,
+   "type": "comment",
+   "text": "Vandelay <a href=\"https:&#x2F;&#x2F;vandelay.example.com&#x2F;\" rel=\"nofollow\">https:&#x2F;&#x2F;vandelay.example.com&#x2F;</a> | Multiple Engineering + Product Roles | Remote US or Ontario, Canada | Full Time<p>Join us at Vandelay on our mission to make widgets affordable for everyone, whatever is in their bank account. Vandelay plans pay for 100% of routine widget care, unlim",
+   "children": []
+  }
+ ],
+ "created_at": "2026-10-01T15:02:07.000Z",
+ "created_at_i": 1790866927,
+ "id": 40000069,
+ "options": [],
+ "parent_id": null,
+ "points": 277,
+ "story_id": 40000069,
+ "text": "Please state the location and include REMOTE for remote work, REMOTE (US)\nor similar if the country is restricted, and ONSITE when remote work is <i>not</i> an option.<p>Please only post if you person",
+ "title": "Ask HN: Who is hiring? (October 2026)",
+ "type": "story",
+ "url": null
+}

@@ -1,0 +1,107 @@
+{
+ "offset": 0,
+ "limit": 100,
+ "totalFound": 2,
+ "content": [
+  {
+   "id": "744000000093019",
+   "name": "Principal Software Engineer - Widgets",
+   "uuid": "00000000-0000-4000-8000-0000000000c1",
+   "jobAdId": "00000000-0000-4000-8000-0000000000c2",
+   "defaultJobAd": true,
+   "refNumber": "JB0000129",
+   "company": {
+    "identifier": "Globex",
+    "name": "Globex"
+   },
+   "releasedDate": "2026-10-16T23:15:30.201Z",
+   "location": {
+    "city": "Springfield",
+    "region": "CALIFORNIA",
+    "country": "us",
+    "address": "1 Main Street",
+    "postalCode": "00001",
+    "remote": false,
+    "hybrid": false,
+    "fullLocation": "Springfield, CALIFORNIA, United States"
+   },
+   "industry": {
+    "id": "it_and_services",
+    "label": "Information Technology And Services"
+   },
+   "department": {
+    "id": "2290001",
+    "label": "Engineering, Infrastructure and Operations"
+   },
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "not_applicable",
+    "label": "Not Applicable"
+   },
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/Globex/postings/744000000093019",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000000092899",
+   "name": "Sr Software Engineer - Widgets",
+   "uuid": "00000000-0000-4000-8000-0000000000c3",
+   "jobAdId": "00000000-0000-4000-8000-0000000000c4",
+   "defaultJobAd": true,
+   "refNumber": "JB0000316",
+   "company": {
+    "identifier": "Globex",
+    "name": "Globex"
+   },
+   "releasedDate": "2026-10-16T23:14:22.975Z",
+   "location": {
+    "city": "Ogdenville",
+    "region": "SLOVENIA",
+    "country": "si",
+    "address": "Glavna ulica 1",
+    "postalCode": "1234",
+    "remote": true,
+    "hybrid": false,
+    "fullLocation": "Ogdenville, SLOVENIA, Slovenia"
+   },
+   "industry": {
+    "id": "it_and_services",
+    "label": "Information Technology And Services"
+   },
+   "department": {
+    "id": "2290001",
+    "label": "Engineering, Infrastructure and Operations"
+   },
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "not_applicable",
+    "label": "Not Applicable"
+   },
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/Globex/postings/744000000092899",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  }
+ ]
+}

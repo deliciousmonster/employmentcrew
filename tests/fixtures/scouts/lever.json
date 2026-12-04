@@ -1,0 +1,44 @@
+[
+ {
+  "categories": {
+   "commitment": "Full-time",
+   "department": "Executive Office",
+   "location": "Springfield, CA",
+   "team": "Executive Office",
+   "allLocations": [
+    "Springfield, CA"
+   ]
+  },
+  "createdAt": 1791307664932,
+  "id": "00000000-0000-4000-8000-0000000000a1",
+  "salaryRange": {
+   "min": 113000,
+   "max": 158000,
+   "currency": "USD",
+   "interval": "per-year-salary"
+  },
+  "text": "Widget Business Partner, Floater",
+  "country": "US",
+  "workplaceType": "hybrid",
+  "hostedUrl": "https://jobs.lever.co/acme/00000000-0000-4000-8000-0000000000a1",
+  "applyUrl": "https://jobs.lever.co/acme/00000000-0000-4000-8000-0000000000a1/apply"
+ },
+ {
+  "categories": {
+   "commitment": "Contract",
+   "department": "Acme Internships",
+   "location": "Springfield, CA",
+   "team": "Software",
+   "allLocations": [
+    "Springfield, CA"
+   ]
+  },
+  "createdAt": 1784582903436,
+  "id": "00000000-0000-4000-8000-0000000000a2",
+  "text": "Contract  Student Worker - Widget Analyst (Part-time)",
+  "country": "US",
+  "workplaceType": "onsite",
+  "hostedUrl": "https://jobs.lever.co/acme/00000000-0000-4000-8000-0000000000a2",
+  "applyUrl": "https://jobs.lever.co/acme/00000000-0000-4000-8000-0000000000a2/apply"
+ }
+]

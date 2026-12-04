@@ -1,0 +1,197 @@
+# The sources the crew knows how to read: mechanics only, never anyone's choice of them.
+#
+# An owner chooses in <ws>/state/targets.yaml (`sources:` and `companies:`): sources by the names
+# below, companies by the names in their own <ws>/state/companies.yaml (each with its board) or as
+# <ats>:<slug>, surveyed at the start of a Scout run (flows/scout.md, "Choosing the sources"). When
+# an owner names a company their file lacks, its board is found (`scouts company <url>`), read once,
+# and added to <ws>/state/companies.yaml with the date of that first read. What a run reads lands in
+# the owner's evidence/<date>/.
+#
+# `scouts catalog` prints the sources here and the owner's companies as the survey sees them;
+# `scouts select` writes a choice back to the owner's targets.yaml.
+
+# Per-ATS mechanics. {slug} is the part after "<ats>:" in a companies entry; `posting` is where
+# the scorer reads one posting's full text when the board's own page redirects or renders by script.
+boards:
+  greenhouse:
+    list: https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true
+    posting: https://boards-api.greenhouse.io/v1/boards/{slug}/jobs/{id}
+  lever:
+    list: https://api.lever.co/v0/postings/{slug}?mode=json
+    posting: https://api.lever.co/v0/postings/{slug}/{id}
+    note: the EU host (api.eu.lever.co) is not read; an EU board answers 404 here.
+  ashby:
+    list: https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true
+  smartrecruiters:
+    list: https://api.smartrecruiters.com/v1/companies/{slug}/postings
+    posting: https://api.smartrecruiters.com/v1/companies/{slug}/postings/{id}
+  workable:
+    list: https://apply.workable.com/api/v1/widget/accounts/{slug}
+    # Apply: a Cloudflare Turnstile box can follow Submit, holding the button at "Submitting..."
+    # until the owner ticks it (flows/apply.md; 2026-10-29).
+  workday:
+    budget: 40  # s a run, queries in rotation (one tenant's 36 queries took 74 s)
+    slug: <tenant>.wd<N>/<site>
+    list: https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs (POST, per query)
+    # The posting page renders by script; this JSON has the full description (2026-10-27).
+    posting: https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/job/<path after /job/>
+    # Apply: a "Create Account" modal can open after the success message; the application is
+    # already in, so leave it and close the tab (flows/apply.md; 2026-10-29).
+  eightfold:
+    budget: 45  # s a run, queries in rotation (one tenant's 36 took 192 s); a company entry can set its own
+    slug: <host>/<domain>[/pcsx]
+    list: https://<host>/api/apply/v2/jobs, or /api/pcsx/search for an instance that refuses v2
+    # A large tenant's 429s can be erratic, not a fixed rate (about one call in three refused even
+    # at one per 10 s, recovering in 5-20 s). The reader pauses a second between calls, backs off
+    # 5-25 s on a 429 (or as Retry-After says, never past its budget), and skips a query still
+    # refused after six tries. Such a board is read in rotation (its company entry's `budget:`):
+    # 300 s once read about 12 of 36 queries, and the board stalled every run.
+    # `scouts eightfold <slug>` or `scouts run <company> --full` reads every query, on demand.
+    #
+    # `budget:` (seconds), on a company, a cross-company source or an ATS here, makes `scouts run`
+    # read that entry's queries in rotation, a slice a run, from a cursor in the owner's
+    # state/scout-runs.yaml (sources.rotation).
+    throttle: 1 call/s
+  amazon:
+    list: https://www.amazon.jobs/en/search.json (per query; AWS by default)
+    # The posting page is server-rendered: a plain GET returns the description and both
+    # qualification lists in the HTML. `<url>.json` only redirects back to it (2026-10-28).
+    posting: https://www.amazon.jobs/en/jobs/{id}/<slug>
+  oracle:
+    budget: 40  # s a run, queries in rotation (one tenant's 36 queries took 99 s)
+    slug: <host>/<site>[/<company>]
+    list: Oracle Recruiting Cloud's recruitingCEJobRequisitions REST finder, per query
+
+# Sources that are not one company's board. `kind: api` is read by `scouts run` with no browser;
+# `kind: chrome` is read in the owner's Chrome with the recipe in flows/scout.md, and its
+# `recipe:` holds the numbers that recipe needs. `scouts batch <name>` turns a recipe and the
+# owner's queries into browser_batch actions.
+sources:
+  greenhouse:
+    name: MyGreenhouse
+    kind: chrome
+    needs: the owner signed in to my.greenhouse.io
+    recipe:
+      url: https://my.greenhouse.io/jobs/search?query={q}
+      script: mygreenhouse-cards.js
+      filter: mygreenhouse
+      # 2026-10-27: a 4 s wait left the list on "Loading..." at 12 cards; 6 s, with the script's
+      # 2 s scroll rounds, gave 192 to 324 a query. Three queries a batch timed out; two held.
+      # 2026-10-28: one two-query batch timed out in the morning run; the same pair retested at
+      # 6 s held (about 87 s, 192 cards each), and 8 s alone gave 192 and 180. Timing unchanged.
+      wait: 6
+      per_batch: 2
+  google:
+    name: Google Careers
+    kind: chrome
+    why_chrome: robots.txt disallows the job search and paging to programs
+    recipe:
+      url: https://www.google.com/about/careers/applications/jobs/results?q={q}&location=United%20States
+      script: google-cards.js
+      filter: google
+      wait: 4
+      per_batch: 7
+  meta:
+    name: Meta Careers
+    kind: chrome
+    why_chrome: robots.txt forbids automated collection
+    recipe:
+      url: https://www.metacareers.com/jobsearch/?q={q}
+      script: meta-cards.js
+      filter: meta
+      wait: 5
+      # Each query pages through up to 15 result pages; three a batch, and a batch can still time
+      # out (2026-10-27): recover from sessionStorage as the recipe says.
+      per_batch: 3
+  hiringcafe:
+    name: HiringCafe (jobs gathered from employers' own career pages)
+    kind: chrome
+    needs: the owner signed in to hiringcafe.com
+    # Cloudflare answers 403 to programs, and the results render with the page (no search API to
+    # call), so the owner's Chrome reads the cards. The account's own location filter applies.
+    # 2026-10-28: "vp sales ai" showed 129 cards over four pages of 40 (its "149 jobs" headline
+    # counts more than it shows); the script clicks the page links itself, up to 5 pages.
+    # 2026-10-29: the list fills in over 6-12 s (10, 17, then 40 cards); the script now waits for the
+    # count to settle, and the URL carries &page=0 because the bare form reloads itself mid-script.
+    recipe:
+      url: https://hiringcafe.com/classic?searchState=%7B%22searchQuery%22%3A%22{q}%22%7D&page=0
+      script: hiringcafe-cards.js
+      filter: hiringcafe
+      wait: 5
+      per_batch: 3
+    tags: [aggregator]
+  glassdoor:
+    name: Glassdoor job search (United States)
+    kind: chrome
+    needs: nothing; no sign-in
+    # Cloudflare answers 403 to programs, so Chrome reads it. robots.txt forbids the paged result
+    # URLs (/Job/*_IP*), so the script clicks "Show more jobs" in place instead, up to 6 times.
+    # Its search ranks loosely: 2026-10-28 "vp sales ai" gave 177 of 178 cards and the filter kept 2.
+    # Cards carry no posting age, so `stale` can't fire.
+    # A Cloudflare "Verify you are human" page is the owner's to pass in their own Chrome; the scout
+    # never clicks it, then reopens the link in a new tab (flows/scout.md, "Bot checks"; 2026-10-29).
+    recipe:
+      url: https://www.glassdoor.com/Job/jobs.htm?sc.keyword={q}&locT=N&locId=1
+      script: glassdoor-cards.js
+      filter: glassdoor
+      wait: 5
+      per_batch: 3
+    tags: [aggregator]
+  linkedin:
+    name: LinkedIn job alerts (the owner's Gmail)
+    kind: mail
+    # LinkedIn restricts accounts for automated job search; the crew reads only the alert mail the
+    # owner's saved searches send (flows/scout.md, "LinkedIn job alerts"). Added 2026-10-27.
+    needs: saved LinkedIn searches with daily email alerts
+    filter: linkedin
+    sender: jobalerts-noreply@linkedin.com
+    query: from:jobalerts-noreply@linkedin.com
+  indeed:
+    name: Indeed job mail (the owner's Gmail)
+    kind: mail
+    # Indeed's match mail, never indeed.com. Two templates (2026-10-29): a single job match with
+    # a description preview in its HTML part, and a digest of several jobs. flows/scout.md, "Indeed mail".
+    needs: an Indeed profile with job-match mail on
+    filter: indeed
+    sender: donotreply@match.indeed.com
+    query: from:donotreply@match.indeed.com
+    tags: [aggregator]
+  glassdoor-alerts:
+    name: Glassdoor job mail (the owner's Gmail)
+    kind: mail
+    # Glassdoor's match and job-activity mail; the board itself is the `glassdoor` Chrome source.
+    # A match mail lists one job and links "Review N new matches" for the rest, read in Chrome.
+    # That link raised a Cloudflare check on 2026-10-29: the owner opens it in their own Chrome
+    # first, then the scout reopens the mail's link (its token may be missing from the saved copy).
+    # flows/scout.md, "Bot checks".
+    # flows/scout.md, "Glassdoor mail". Added 2026-10-29.
+    needs: a Glassdoor account with job-match mail on
+    filter: glassdoor-alerts
+    sender: noreply@glassdoor.com
+    query: from:noreply@glassdoor.com -subject:welcome
+    tags: [aggregator]
+  hn:
+    name: Hacker News "Who is hiring?"
+    kind: api
+  himalayas:
+    name: Himalayas (remote jobs)
+    kind: api
+  amazon:
+    name: Amazon (amazon.jobs; AWS by default)
+    kind: api
+    budget: 30  # s a run, queries in rotation (35 queries took 60 s)
+    tags: [mag7, cloud]
+  apple:
+    name: Apple (jobs.apple.com, US)
+    kind: api
+    budget: 40  # s a run, queries in rotation (36 queries took 210 s)
+    tags: [mag7]
+  oracle:
+    name: Oracle's own careers site
+    kind: api
+    tags: [cloud, database]
+
+# Companies are the owner's: <ws>/state/companies.yaml, by name, each with `board` (what `scouts run`
+# reads), `tags` (the survey's groups), `added` and an optional `budget`. For example:
+#   acme: {name: Acme, board: "greenhouse:acme", tags: [database], added: 2026-01-15}
+companies: {}

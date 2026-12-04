@@ -1,0 +1,135 @@
+# employmentcrew
+
+A job-search crew, run as `/employ` from any Claude Code session. The skill lives in
+`skills/employ/` and is symlinked to `~/.claude/skills/employ`.
+
+## Quickstart
+
+Needs macOS or Linux, [uv](https://docs.astral.sh/uv/) and git; uv fetches `deliciousmonster/crewkit`,
+which is public, on first run. Optional: poppler (`brew install poppler`) for the ATS check, Chrome or Chromium for the PDF
+build, and the Claude in Chrome extension signed in to claude.ai for LinkedIn and Greenhouse.
+
+1. Clone it anywhere and install the skill (or open Claude Code in the clone and say "install the
+   skill"):
+   ```bash
+   git clone https://github.com/deliciousmonster/employmentcrew && cd employmentcrew
+   uv run --project . employmentcrew install
+   ```
+   It prints the prerequisite check (`employmentcrew doctor` repeats it) and the crew path.
+2. Restart Claude Code (or open a new session).
+3. Run `/employ <folder>` with the folder that holds your resume. After onboarding, `/employ`
+   alone asks which boards and companies to read (saved in your `targets.yaml`) and scouts them; `/employ pangram <file>` checks a document against Pangram's AI-text detector; `/employ
+   <company URL>` scouts one company's board, and `/employ scout <source>` reads one source (`hn`, `himalayas`,
+   `amazon`, `oracle`, `apple`, `eightfold <host>/<domain>`, or `google` and `meta` in Chrome). `uv run --project . employmentcrew
+   uninstall` removes only what the install made.
+
+This repository holds the crew's mechanics only. Everything about the person it works for (the
+owner) lives in their own folder, so several people can run the crew, each from their own.
+
+The owner's folder has one layout, declared in `src/employmentcrew/config/layout.yaml`: an
+`AGENTS.md` at its root (with `CLAUDE.md` pointing at it) mapping `facts/`, `record/`, `profile/`,
+`resumes/`, `letters/`, `voice/`, `interviews/`, `applications/`, `evidence/`, `state/`,
+`journal/`, `context/` and `archive/`. A folder without a fact bank is started from
+`templates/workspace/` and onboarded from the resume it holds (`skills/employ/flows/onboard.md`).
+A workspace in the older `agents/employ/` layout is moved into this one by
+`tools/workspace.py migrate --apply`, which records every move in `archive/migration-<date>.json`.
+
+## Layout
+
+The repository is a CrewAI project (`crewai create crew` lays one out the same way), with two
+additions: `skills/employ/`, the same crew run by Claude Code, and `templates/workspace/`, the
+owner's folder as it starts.
+
+```
+knowledge/                 what the crew knows, read by both runtimes
+  voice.md                 the employment voice and the checklist run on every draft
+  catalog.yaml             every job board and source the scouts can read (companies are the owner's)
+src/employmentcrew/
+  main.py                  entry points: run_crew, dry_run, and employmentcrew install|uninstall|doctor|render
+                           and `employmentcrew <tool>` for each tool (COMMANDS), on PATH through the launcher
+                           `install` writes to ~/.local/bin
+  render.py                `employmentcrew render [--check]`: .claude/agents/employ-<role>.md, one subagent per
+                           role crew.yaml gives a claude_code entry, and .claude/roles.json, the guard's policy
+  crew.py                  EmploymentCrew().crew(tasks, inputs), built by crewkit from config/
+  brief.py                 a task's brief for a Claude Code subagent, from tasks.yaml
+  config/
+    agents.yaml tasks.yaml CrewAI's schema: Lead, Scout, Tailor, Correspondent; one task list
+    crew.yaml              process, manager, inputs, and which knowledge each role inlines
+    models.yaml            model tiers per provider and runtime
+    tools.yaml             each capability, who holds it, and how it binds per runtime
+    layout.yaml            the owner's folder: its paths, its AGENTS.md map, the legacy moves
+  tools/
+    custom_tool.py         BuildResumeTool, AtsCheckTool and the ATS gate (the only CrewAI import)
+    build_resume.py        resume.md to an ATS-safe PDF through headless Chrome
+    ats_check.py           parse gates and fact gates against the owner's bank
+    record.py              the record: import, check, render, regen, tailor, stamp
+    scouts/                job-board readers, the filter, `company.py`; `python -m ...tools.scouts`
+    workspace.py           resolve, init and migrate the owner's folder
+    sdlc.py                `employmentcrew sdlc`: crewkit's agent SDLC on the owner's folder; init also maps it
+    tracker.py inbox.py    applications/status.md from the log; the inbox matcher
+    upload.py pangram.py   staging for Chrome uploads; the Pangram check's offline half
+    guard.py               the PreToolUse hook: each role's reach (.claude/roles.json), no mail sent, no
+                           `sdlc approve` from a subagent, and no resume upload without a passing ats_check
+skills/employ/             the Claude Code runtime: SKILL.md (the Lead's rules), flows/, flows/browser/
+templates/workspace/       what `workspace.py init` copies into a new folder
+tests/                     unittest; fixtures/workdir is a fictional owner's folder
+```
+
+## Two runtimes, one config
+
+`agents.yaml`, `tasks.yaml` and `knowledge/` drive both ways of running the crew; neither keeps a
+copy of them.
+
+- **Claude Code, on your subscription.** `/employ` makes the session the Lead, which runs each
+  task in `tasks.yaml` through the flow that names it, briefs subagents with `brief.py`, and drives
+  your signed-in Chrome for LinkedIn, Greenhouse and application forms. It bills the Claude plan
+  Claude Code is signed in to and needs no API key. Tasks marked `runtime: claude_code` (anything
+  needing your Chrome or your approval) run only here.
+- **CrewAI, headless.** `run_crew` builds the crew from `config/` and kicks it off (needs the `run`
+  extra: `uv run --extra run ...`). `CREW_LLM_BACKEND` picks who pays: `api` uses
+  `ANTHROPIC_API_KEY` or the key in `~/.config/employmentcrew/ANTHROPIC_API_KEY`; `plan` sends each
+  model call through `claude -p`, so the CrewAI run also bills your subscription instead of the
+  API; `auto`, the default, takes the key when there is one and the plan otherwise. Inputs are
+  `workspace posting_url folder resumes_dir`, `-` for one a run does not use, then the tasks;
+  `tailor_resume` retries until the ATS check passes.
+
+```bash
+CREW_LLM_BACKEND=plan uv run --extra run dry_run <ws> - "<ws>/applications/2026-10-16 Acme - Field CTO" - tailor_resume
+```
+
+Tests: `uv run python -m unittest discover -s tests`.
+
+Build and check a resume by hand:
+
+```bash
+uv run python src/employmentcrew/tools/build_resume.py <ws>/resumes/base/field-cto.md -o /tmp/resume.pdf
+uv run python src/employmentcrew/tools/ats_check.py /tmp/resume.pdf <ws>/resumes/base/field-cto.md
+```
+
+Maintainers: see `MAINTAINING.md`.
+
+## Private terms
+
+The crew holds no owner's name, place, employer, posting or path: those live in the owner's
+workspace. `tests/test_private_terms.py` runs crewkit's denylist over the tracked files: a term scan
+against a list kept outside the repository (`~/.config/crewkit/private-terms`, or
+`$CREWKIT_PRIVATE_TERMS`; one case-insensitive regex a line), which skips with the reason when no list
+is installed, and a structural check for home-directory paths and real email addresses, which always
+runs. A hit prints as `path:line: term N`, never the term. Run it by hand with
+`uv run crewkit denylist --dir .`, or as a pre-commit hook so a hit never reaches a commit:
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: local
+    hooks:
+      - id: private-terms
+        name: private terms
+        entry: uv run crewkit denylist
+        language: system
+        pass_filenames: false
+```
+
+CI (`.github/workflows/ci.yml`) runs the term scan only when the repository secret `PRIVATE_TERMS`
+holds the list: the step writes it to a temporary file and points `CREWKIT_PRIVATE_TERMS` at it.
+Without the secret, and on forks, the step skips.

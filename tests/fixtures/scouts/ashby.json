@@ -1,0 +1,113 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "00000000-0000-4000-8000-0000000000b1",
+   "title": " Widget Engineer, Cloud",
+   "department": "Engineering",
+   "team": "Backend",
+   "employmentType": "FullTime",
+   "location": "Shelbyville, NY (HQ)",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [
+    {
+     "location": "Remote (Canada)",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "Canada"
+      }
+     }
+    },
+    {
+     "location": "Remote (US)",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "United States"
+      }
+     }
+    },
+    {
+     "location": "Springfield, FL",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "Florida",
+       "addressCountry": "USA",
+       "addressLocality": "Springfield"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2026-04-07T17:12:35.753+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "NY",
+     "addressCountry": "USA",
+     "addressLocality": "Shelbyville"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/globex/00000000-0000-4000-8000-0000000000b1",
+   "applyUrl": "https://jobs.ashbyhq.com/globex/00000000-0000-4000-8000-0000000000b1/application",
+   "compensation": {
+    "compensationTierSummary": "$201.4K – $280.6K • Offers Equity",
+    "scrapeableCompensationSalarySummary": "$201.4K - $280.6K"
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-0000000000b2",
+   "title": "Gadget Engineer, Android",
+   "department": "Engineering",
+   "team": "Mobile",
+   "employmentType": "FullTime",
+   "location": "Shelbyville, NY (HQ)",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [
+    {
+     "location": "Remote (Canada)",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "Canada"
+      }
+     }
+    },
+    {
+     "location": "Capital City, CA",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "California ",
+       "addressCountry": "USA",
+       "addressLocality": "Capital City"
+      }
+     }
+    },
+    {
+     "location": "Remote (US)",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "United States"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2025-07-31T21:58:34.674+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "NY",
+     "addressCountry": "USA",
+     "addressLocality": "Shelbyville"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/globex/00000000-0000-4000-8000-0000000000b2",
+   "applyUrl": "https://jobs.ashbyhq.com/globex/00000000-0000-4000-8000-0000000000b2/application",
+   "compensation": {
+    "compensationTierSummary": "$179K – $320K • Offers Equity",
+    "scrapeableCompensationSalarySummary": "$179K - $320K"
+   }
+  }
+ ]
+}

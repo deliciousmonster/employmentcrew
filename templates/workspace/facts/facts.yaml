@@ -1,0 +1,74 @@
+# The fact bank. Every resume, cover letter, form answer and LinkedIn field is built from this file
+# and nothing else. Tailoring selects and orders facts; it never adds one. A new fact enters only
+# from the owner's own answer (recorded with the date) or a public record (recorded with the URL).
+#
+# Sources:
+#   answer-YYYY-MM-DD   the owner stated it in a session on that date
+#   resume-<file>       a resume the owner supplied, named by file
+#   linkedin-YYYY-MM    their LinkedIn profile as read then
+#   public:<url>        a public page that names them
+
+person:
+  name:                    # as on the resume
+  location:                # City, ST
+  email:
+  phone:
+  linkedin:                # linkedin.com/in/<id>
+  languages: []
+  years_experience:        # "20+"
+  travel:                  # "~25% is fine"
+  us_work_authorized:      # true / false
+  needs_sponsorship_us:    # true / false
+  security_clearance:      # none / level
+  managed_managers:        # true / false; never imply a team of leaders unless true
+  # Any other `<key>: false` here is something the owner has never done. outreach's `limits` gate
+  # knows gpu_infrastructure, virtualization_hci and security_operations; `limit_terms:` below
+  # gives the words that would claim any other key.
+
+# Voluntary self-identification answers, used only on forms that ask. Leave empty to skip them.
+eeo: {}
+
+# Standing answers for form questions the sections above don't cover (salary rule, start date,
+# how they heard, referral, consents). Each carries its source.
+form_answers: {}
+
+target:
+  title:                   # the title resumes default to, e.g. Field CTO
+  sectors: []
+
+# How the owner describes themselves: mission, belief, focus, domains. Usable in summaries, About
+# and letters; the interview builds toward it.
+positioning: {}
+
+education: []
+publications: []
+
+# One entry per role, newest first:
+#   - id: acme
+#     company: Acme
+#     location: Springfield, IL
+#     start: 2020-01
+#     end: present
+#     titles: [{title: Field CTO, start: 2020-01, end: present}]
+#     context: one line on what the company does
+#     facts:
+#       - id: acme-winrate
+#         text: Won 70% of competitive evaluations against ...
+#         source: resume-<file>
+#         keywords: [win rate]
+roles: []
+
+skills: {}
+
+# Claims that must never appear again, with why. `patterns:` (regexes) let ats_check catch
+# rewordings; without them it matches the claim's own text.
+retired: []
+
+# Wordings the owner has corrected: true claims said the wrong way. ats_check fails a resume that
+# matches `avoid` (a regex) and names `use` as the fix.
+#   - {avoid: 'rockstar engineer', use: "staff engineer", reason: "the owner's phrase for the role"}
+phrasing: []
+
+# The words a draft would use to claim what a `person.<key>: false` rules out, whole words, case as
+# written: outreach's `limits` gate fails a draft that uses them. e.g. {acme_cloud_experience: [AcmeCloud]}
+limit_terms: {}

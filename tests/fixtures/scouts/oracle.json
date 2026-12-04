@@ -1,0 +1,41 @@
+{
+ "items": [
+  {
+   "TotalJobsCount": 3,
+   "requisitionList": [
+    {
+     "Id": "300720",
+     "Title": "Senior Solutions Architect",
+     "PrimaryLocation": "OGDENVILLE, JALISCO, Mexico",
+     "PostedDate": "2026-09-18",
+     "WorkplaceTypeCode": null,
+     "secondaryLocations": [
+      {
+       "Name": "Mexico"
+      }
+     ]
+    },
+    {
+     "Id": "300040",
+     "Title": "Principal Cloud Architect \u2013 Widget & Gadget Platform Solutions",
+     "PrimaryLocation": "SHELBYVILLE, United Kingdom",
+     "PostedDate": "2026-08-05",
+     "WorkplaceTypeCode": null,
+     "secondaryLocations": [
+      {
+       "Name": "United Kingdom"
+      }
+     ]
+    },
+    {
+     "Id": "300443",
+     "Title": "Principal Cloud Architect \u2013 Widget & Gadget Platform Solutions",
+     "PrimaryLocation": "United Kingdom",
+     "PostedDate": "2026-09-03",
+     "WorkplaceTypeCode": null,
+     "secondaryLocations": []
+    }
+   ]
+  }
+ ]
+}

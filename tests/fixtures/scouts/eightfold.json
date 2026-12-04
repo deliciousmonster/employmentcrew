@@ -1,0 +1,59 @@
+{
+ "count": 12,
+ "positions": [
+  {
+   "id": 790000001516,
+   "name": "Solution Architect - Widget Technology Engineering",
+   "posting_name": "Solution Architect - Widget Technology Engineering",
+   "location": "Shelbyville,California,United States of America",
+   "locations": [
+    "Shelbyville,California,United States of America",
+    "Capital City,California,United States of America"
+   ],
+   "hot": 0,
+   "department": "Engineering",
+   "business_unit": "Widgets",
+   "t_update": 1786579200,
+   "t_create": 1786579200,
+   "ats_job_id": "JR50121",
+   "display_job_id": "JR50121",
+   "type": "ATS",
+   "id_locale": "JR50121-en-US",
+   "job_description": "\u2026",
+   "locale": "en-US",
+   "stars": 0,
+   "medallionProgram": null,
+   "location_flexibility": null,
+   "work_location_option": "onsite",
+   "canonicalPositionUrl": "https://explore.jobs.globex.net/careers/job/790000001516",
+   "isPrivate": false
+  },
+  {
+   "id": 790000191847,
+   "name": "Distributed Systems Engineer 6 - Widget Eventing",
+   "posting_name": "Distributed Systems Engineer 6 - Widget Eventing",
+   "location": "Shelbyville,California,United States of America",
+   "locations": [
+    "Shelbyville,California,United States of America",
+    "Ogdenville,New York,United States of America"
+   ],
+   "hot": 0,
+   "department": "Engineering",
+   "business_unit": "Widgets",
+   "t_update": 1780358400,
+   "t_create": 1780358400,
+   "ats_job_id": "JR50960",
+   "display_job_id": "JR50960",
+   "type": "ATS",
+   "id_locale": "JR50960-en-US",
+   "job_description": "\u2026",
+   "locale": "en-US",
+   "stars": 0,
+   "medallionProgram": null,
+   "location_flexibility": null,
+   "work_location_option": "onsite",
+   "canonicalPositionUrl": "https://explore.jobs.globex.net/careers/job/790000191847",
+   "isPrivate": false
+  }
+ ]
+}

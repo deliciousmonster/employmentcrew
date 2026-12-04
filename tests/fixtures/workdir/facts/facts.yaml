@@ -1,0 +1,33 @@
+# Fixture fact bank for the crew's tests. Alex Example is fictional.
+person:
+  name: Alex Example
+  location: Springfield, IL
+  email: alex@example.com
+  phone: +1 555 010 0199
+  linkedin: linkedin.com/in/alexexample
+target:
+  title: Field CTO
+roles:
+  - id: acme
+    company: Acme Data
+    start: 2019-03
+    end: present
+    facts:
+      - id: acme-winrate
+        text: Won 75% of competitive evaluations against two hyperscalers.
+        source: fixture
+      - id: acme-cycle
+        text: Cut the average sales cycle 30% by standardizing the path from discovery to POC.
+        source: fixture
+  - id: initech
+    company: Initech
+    start: 2014-01
+    end: 2019-03
+    facts:
+      - id: initech-cache
+        text: Built a cache that held responses under 20 ms for 5M users.
+        source: fixture
+retired:
+  - claim: Founded Acme Data
+    patterns: ['[Ff]ounded Acme']
+    reason: Fixture retired claim.

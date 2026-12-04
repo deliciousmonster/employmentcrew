@@ -1,0 +1,36 @@
+SYNTHETIC: written 2026-10-27 to cover the markdown-linked-title layout of a converted HTML alert; the plain-text layout is linkedin-alert-2026-10-29.txt.
+----------------------------------------------------------------
+Your job alert for Field CTO in United States
+3 new jobs match your preferences.
+
+Field CTO
+Acme Data
+United States (Remote)
+$280K-$340K / yr
+Easy Apply
+View job: https://www.linkedin.com/comm/jobs/view/4123456789/?trackingId=abc%3D&refId=xyz
+
+---------------------------------------------------------
+
+Head of Solutions Engineering
+Northwind Labs
+Anytown, CO (Hybrid)
+Actively recruiting
+2 connections work here
+View job: https://www.linkedin.com/comm/jobs/view/4123456790/?trackingId=def
+
+---------------------------------------------------------
+
+Field CTO
+Acme Data
+United States (Remote)
+View job: https://www.linkedin.com/comm/jobs/view/4123456789/?trackingId=again
+
+---------------------------------------------------------
+
+[VP, Field Engineering](https://www.linkedin.com/comm/jobs/view/4123456791/?trackingId=ghi)
+Contoso · New York, NY (On-site)
+Promoted
+
+See all jobs: https://www.linkedin.com/comm/jobs/search?keywords=Field%20CTO
+Unsubscribe: https://www.linkedin.com/comm/jobs/alerts?unsubscribe=1

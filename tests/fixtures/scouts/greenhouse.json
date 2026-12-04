@@ -1,0 +1,64 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://initrode.io/job-detail/?gh_jid=6000034004",
+   "education": "education_optional",
+   "internal_job_id": 5000042004,
+   "location": {
+    "name": "Remote - Springfield, Florida"
+   },
+   "metadata": null,
+   "id": 6000034004,
+   "updated_at": "2026-10-08T12:56:21-04:00",
+   "requisition_id": "JR900711",
+   "title": "Regional Widget Sales Manager, Florida (Strategic)",
+   "company_name": "Initrode",
+   "first_published": "2026-10-08T10:42:22-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Join the company that’s building widget infrastructure for every era. At Initrode, we partner with IT a ... \n&lt;li&gt;Background using MEDDIC&lt;/li&gt;\n&lt;/ul&gt;\n&lt;p&gt;&lt;strong&gt;&lt;br&gt;Salary Range&lt;/strong&gt; ($150000-165000)&lt;/p&gt;\n&lt;p&gt;The salary for this role is dependent on geog",
+   "include_ai_disclaimer": false
+  },
+  {
+   "absolute_url": "https://initrode.io/job-detail/?gh_jid=6000041004",
+   "education": "education_optional",
+   "internal_job_id": 5000071004,
+   "location": {
+    "name": "Remote - Ogdenville, Pennsylvania"
+   },
+   "metadata": null,
+   "id": 6000041004,
+   "updated_at": "2026-10-16T17:04:17-04:00",
+   "requisition_id": "JR900730",
+   "title": "Widget Partner Sales Manager  (Northeast)",
+   "company_name": "Initrode",
+   "first_published": "2026-10-16T12:55:50-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Join the company that’s building widget infrastructure for every era. At Initrode, we partner with IT a",
+   "include_ai_disclaimer": false
+  },
+  {
+   "absolute_url": "https://initrode.io/job-detail/?gh_jid=6000040004",
+   "education": "education_optional",
+   "internal_job_id": 5000091004,
+   "location": {
+    "name": "Remote - Australia"
+   },
+   "metadata": null,
+   "id": 6000040004,
+   "updated_at": "2026-09-29T19:14:06-04:00",
+   "requisition_id": "JR900696",
+   "title": "Customer Success Engineer, Shelbyville",
+   "company_name": "Initrode",
+   "first_published": "2026-09-29T19:14:06-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Join the company that’s building widget infrastructure for every era. At Initrode, we partner with IT a",
+   "include_ai_disclaimer": false
+  }
+ ],
+ "meta": {
+  "total": 3
+ }
+}

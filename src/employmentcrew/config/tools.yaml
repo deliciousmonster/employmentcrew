@@ -1,0 +1,124 @@
+# Capabilities, who holds each, and how each binds per runtime. Under Claude Code `tools` names a role
+# subagent's tools, `ask` the consequential calls the guard denies to a role that does not hold them,
+# and `never` what no one does from a workspace. Chrome (MyGreenhouse, LinkedIn, application forms)
+# is driven under Claude Code alone; no CrewAI tool drives the owner's browser.
+
+capabilities:
+  read-local:
+    summary: Read the fact bank, the record, targets, a posting's folder and the crew's flows.
+    roles: [scout, tailor, applicant, correspondent, alerts, profile_editor, reviewer, outreach, writer]
+    claude_code:
+      tools: [Read, Grep, Glob]
+    crewai:
+      - class: FileReadTool
+      - class: DirectoryReadTool
+  write-local:
+    summary: Write a posting's folder, the record's proposals, evidence, the journal and the log.
+    roles: [scout, tailor, applicant, correspondent, profile_editor, reviewer, outreach, writer]
+    claude_code:
+      tools: [Edit, Write]
+    crewai:
+      - class: FileWriterTool
+  crew-tools:
+    summary: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, tracker, upload, pangram, outreach, flow), written out in full.
+    roles: [scout, tailor, applicant, correspondent, alerts, profile_editor, reviewer, outreach, writer]
+    claude_code:
+      tools: [Bash]
+  web-read:
+    summary: Read public pages - a job board posting, a company's site, what a person published about their work.
+    roles: [scout, outreach]
+    claude_code:
+      tools: [WebFetch, WebSearch]
+    crewai:
+      - class: ScrapeWebsiteTool
+  resume:
+    summary: Build a resume PDF and run the ATS and fact-bank check on it.
+    roles: [tailor]
+    crewai:
+      - class: BuildResumeTool
+      - class: AtsCheckTool
+  chrome-read:
+    summary: Read pages in the owner's signed-in Chrome, one tab of the crew's own at a time.
+    roles: [scout, applicant, profile_editor, reviewer, outreach]
+    claude_code:
+      tools: [mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__list_connected_browsers,
+              mcp__claude-in-chrome__select_browser,
+              mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate,
+              mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__read_page,
+              mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer,
+              mcp__claude-in-chrome__tabs_close_mcp]
+  chrome-script:
+    summary: Run the crew's page scripts (flows/browser/) on a careers page or a LinkedIn people page; reading only, never a form, a message or a connect.
+    roles: [scout, outreach]
+    claude_code:
+      tools: [mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__browser_batch]
+  chrome-form-read:
+    summary: List an application form's fields with a page script (ids, labels, required, options); reading only, never a value set, a click or a Submit.
+    roles: [applicant]
+    claude_code:
+      tools: [mcp__claude-in-chrome__javascript_tool]
+  chrome-fill:
+    summary: Type into a page's fields; every Submit or Save waits on the owner's approval.
+    roles: [applicant, profile_editor, reviewer]
+    claude_code:
+      tools: [mcp__claude-in-chrome__form_input]
+  upload:
+    summary: Upload a staged file to an application form; a resume only after ats_check passed on it.
+    outbound: true
+    roles: [lead, applicant]
+    claude_code:
+      tools: [mcp__claude-in-chrome__file_upload]
+      ask: [mcp__claude-in-chrome__file_upload]
+  gmail-read:
+    summary: Read the owner's mail from employers and hiring systems, and the scout's job-alert mail (LinkedIn, Indeed, Glassdoor).
+    roles: [lead, correspondent, scout]
+    claude_code:
+      tools: [mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread,
+              mcp__claude_ai_Gmail__get_message, mcp__claude_ai_Gmail__list_drafts,
+              mcp__claude_ai_Gmail__get_draft, mcp__claude_ai_Gmail__list_labels]
+  alert-mail:
+    summary: Read the job-alert threads the Lead names, one message at a time, and archive each alert `scouts filter` read; the guard denies archiving any other mail.
+    outbound: true
+    roles: [alerts]
+    claude_code:
+      tools: [mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail__get_message,
+              mcp__claude_ai_Gmail__unlabel_message]
+      ask: [mcp__claude_ai_Gmail__unlabel_message]
+  gmail-draft:
+    summary: Write a reply as a Gmail draft for the owner to send, and archive auto-responses the log holds.
+    outbound: true
+    roles: [lead, correspondent]
+    claude_code:
+      tools: [mcp__claude_ai_Gmail__create_draft, mcp__claude_ai_Gmail__update_draft,
+              mcp__claude_ai_Gmail__unlabel_thread, mcp__claude_ai_Gmail__unlabel_message]
+      ask: [mcp__claude_ai_Gmail__create_draft, mcp__claude_ai_Gmail__update_draft,
+            mcp__claude_ai_Gmail__unlabel_thread, mcp__claude_ai_Gmail__unlabel_message]
+  chrome:
+    summary: The owner's signed-in Chrome, for MyGreenhouse, LinkedIn and application forms.
+    roles: [lead]
+    claude_code:
+      tools: [mcp__claude-in-chrome__*]
+  sdlc-approve:
+    summary: >
+      Record the owner's approval of a gate or a change request with `employmentcrew sdlc approve`, only
+      after the owner's AskUserQuestion answer, quoting the owner's words.
+    roles: [lead]
+    claude_code:
+      tools: [Bash]
+      ask: ["Bash(* sdlc approve*)", "Bash(* sdlc * approve*)", "Bash(* crewkit.sdlc approve*)",
+            "Bash(* crewkit.sdlc * approve*)"]
+  timer:
+    summary: Arm and clear the wake cron while background work is in flight, read `employmentcrew wake check` at each wake, and stop a background shell past its deadline.
+    roles: [lead]
+    claude_code:
+      tools: [CronCreate, CronList, CronDelete, TaskStop]
+      allow: ["Bash(employmentcrew wake *)"]
+
+# `subagents` binds any Bash call made inside a subagent, a crew role or not, anywhere; the guard alone reads it.
+never:
+  subagents: ["Bash(* sdlc approve*)", "Bash(* sdlc * approve*)", "Bash(* crewkit.sdlc approve*)",
+              "Bash(* crewkit.sdlc * approve*)"]
+  claude_code:
+    deny: [mcp__claude_ai_Gmail__send_message, mcp__claude_ai_Gmail__reply, mcp__claude_ai_Gmail__forward,
+           mcp__claude_ai_Gmail__delete_draft, mcp__claude_ai_Gmail__trash_message,
+           mcp__claude_ai_Gmail__trash_thread]

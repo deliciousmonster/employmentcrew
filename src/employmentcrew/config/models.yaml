@@ -1,0 +1,27 @@
+# Model tiers. An agent in agents.yaml names a tier, and a task in tasks.yaml may override it.
+
+tiers:
+  deep: >
+    The Lead's judgment: which postings to pursue, what LinkedIn may say, what goes on a form.
+  standard: >
+    Procedure with a known shape: scoring a posting against the bank, drafting a resume the ATS
+    check then verifies.
+  light: >
+    Reading with a fixed recipe and no judgment beyond it: job-alert mail through the scout's filter.
+
+providers:
+  anthropic:
+    deep: claude-opus-5-5
+    standard: claude-sonnet-5-5
+    light: claude-haiku-5-5
+
+runtimes:
+  claude_code:
+    provider: anthropic
+    aliases:
+      deep: opus
+      standard: sonnet
+      light: haiku
+  crewai:
+    provider: anthropic
+    prefix: "anthropic/"

@@ -1,0 +1,109 @@
+# Crew-level settings neither agents.yaml nor tasks.yaml holds in CrewAI's schema; crewkit reads them.
+
+process: hierarchical
+manager: lead
+
+# Every task description may use these, in this order on the command line. workspace is the owner's
+# workspace root (workspace.py has its layout), which holds the fact bank and everything a run
+# writes; folder is one posting's folder under applications/; resumes_dir is where that posting's
+# PDFs are kept, the same folder since the 2026-10-27 layout. A run that needs no posting passes "-". brief.py also fills {owner},
+# {target_title} and {base_resume} from the workspace's fact bank.
+inputs: [workspace, posting_url, folder, resumes_dir]
+
+# Which files in knowledge/ crewkit inlines into each role's backstory (by name, without .md), and
+# under claude_code each role's subagent: what it is used for and the flows (skills/employ/flows/) it
+# runs. `employmentcrew render` writes one .claude/agents/employ-<role>.md per role with a claude_code
+# entry; the Lead is the /employ session itself and runs onboard, interview, record and status.
+# claude_code.parallel marks a role whose work splits into pieces of about the same size: `max` copies
+# may run at once, started by the Lead or by the role itself (only its own role; tools/guard.py denies
+# any other spawn), and `split` names what may be divided. A role without it runs one copy at a time and
+# spawns nothing. Splitting spends about the same tokens; it only finishes sooner. Chrome never splits.
+roles:
+  lead:
+    knowledge: [voice]
+  scout:
+    knowledge: []
+    claude_code:
+      flows: [scout]
+      parallel:
+        max: 4
+        split: >
+          Scoring postings (step 3), in batches of about the same number of postings, each read
+          from its board's API or saved evidence. Collecting from Chrome boards never splits.
+      description: >
+        Use for /employ's Scout flow: survey a source or a company's board, score each posting against
+        the fact bank, trace each pick to the employer's own posting and save it before tailoring,
+        and keep what it read under evidence/.
+  tailor:
+    knowledge: [voice]
+    claude_code:
+      flows: [tailor, resume]
+      parallel:
+        max: 3
+        split: >
+          Several postings or base resumes, one per copy. One resume never splits, and every
+          question for the owner returns to the Lead.
+      description: >
+        Use for /employ's Tailor and Resume flows: choose the record's lines for one posting or title,
+        render and check the resume, and write its fit and keywords.
+  applicant:
+    knowledge: []
+    claude_code:
+      flows: [apply]
+      description: >
+        Use for /employ's Apply flow: fill one application form in the owner's Chrome and stop before
+        Submit; continue it with the owner's approval to submit.
+  correspondent:
+    knowledge: [voice]
+    claude_code:
+      flows: [inbox, alerts]
+      description: >
+        Use for /employ's Inbox flow: match the owner's mail to the application log, file replies, and
+        draft the replies that need one.
+  alerts:
+    knowledge: []
+    claude_code:
+      flows: [alerts]
+      description: >
+        Use for the alert-mail leg of /employ's quiet check when every thread found is job-alert
+        mail (LinkedIn, Indeed, Glassdoor): read the cards through the scout filter, archive them,
+        and return the kept postings. Anything else goes to employ-correspondent.
+  profile_editor:
+    knowledge: [voice]
+    claude_code:
+      flows: [profile-sync]
+      description: >
+        Use for /employ's Profile sync flow: read the owner's LinkedIn profile against the record and
+        publish the fields the owner approved, one at a time.
+  reviewer:
+    knowledge: [voice]
+    claude_code:
+      flows: [pangram]
+      description: >
+        Use for /employ's Pangram flow: check a document against Pangram and the voice, and mark the
+        passages that read as AI.
+  outreach:
+    knowledge: []
+    claude_code:
+      flows: [outreach]
+      parallel:
+        max: 4
+        split: >
+          Research beyond LinkedIn (Research and Verify), one person per copy. LinkedIn itself never
+          splits: one copy reads it, one company at a time, inside the page budget.
+      description: >
+        Use for /employ's Outreach flow: at one company the owner applied to, find the people who
+        share the owner's history on LinkedIn (inside the page budget), research each beyond LinkedIn, find
+        a corporate address, and score each one's chance of replying. Never messages or connects.
+  writer:
+    knowledge: [voice]
+    claude_code:
+      flows: [outreach]
+      parallel:
+        max: 4
+        split: >
+          One person's draft per copy.
+      description: >
+        Use for the Write step of /employ's Outreach flow: draft one person's email, InMail and
+        connection note from the fact bank and the researcher's notes, and run `outreach check` on
+        it. Drafts only; the owner sends.

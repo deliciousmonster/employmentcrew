@@ -26,13 +26,13 @@ that role's slice of this folder; `knowledge/` holds the durable notes about thi
 | `state/outreach.yaml` | What outreach measures shared history against beyond the bank's employers (partners, customers), and the LinkedIn ids it read once, written by `employmentcrew outreach ids`. |
 | `journal/<date>.md` | What each session did, appended as it happens. |
 | `knowledge/` | Durable notes about this search, one fact a file. `INDEX.md` says what each role loads; `roles/<role>.md` is each role's slice: the rulings and notes that bind it. |
-| `facts/facts.yaml` | The fact bank: every role, date, title, figure and claim, each with its source. The only input to any resume, letter, form answer or LinkedIn field. |
+| `facts/facts.yaml` | The fact bank: every role, date, title, figure and claim, each with its source. The only input to any resume, letter, form answer or LinkedIn field. Its `questions:` are what the crew still wants to know from the owner, each beside the role or field it would fill; no resume reads them, and a filed answer moves to interviews/<date>.md. |
 | `record/` | How the career is told: bullets citing their facts, narratives, LinkedIn's sections and one spec per base resume. LinkedIn and the base resumes are rendered from it. |
 | `profile/` | `linkedin.md`, rendered from `record/` and never edited by hand, and `linkedin.live.md`, the profile as last read or published. |
 | `resumes/base/` | One base resume per target title: the `.md` rendered from `record/resumes/<slug>.yaml` and the PDF built from it. |
 | `letters/` | The base cover letter and the signature. |
 | `voice/voice.md` | The owner's own voice: approved summary, diction, the names that carry their pedigree. |
-| `interviews/<date>.md` | Each interview round: questions, answers, what they unlocked. |
+| `interviews/<date>.md` | Each interview round and each question filed from the bank: the question, the owner's words, the facts they became. |
 | `applications/` | `log.json` (every posting and its state), `status.md` (the table rebuilt from it), `scout/<date>.md` (each scout survey's scores), and one folder per posting, `<date> <Company> - <Role>/`: the posting, the fit, the tailored resume and letter, the PDFs sent, and `outreach/` (the people there who share the owner's history, each one's sourced research and draft message, and `targets.md`, ranked by the estimated chance of a reply). |
 | `evidence/<date>/` | What that day's runs read: search results, posting pages, inbox matches. |
 | `context/` | Background the owner asked the crew to keep. Not a fact source; the bank wins. |

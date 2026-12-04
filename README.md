@@ -48,6 +48,20 @@ The owner's folder has one layout, declared in `src/employmentcrew/config/layout
 A workspace in the older `agents/employ/` layout is moved into this one by
 `tools/workspace.py migrate --apply`, which records every move in `archive/migration-<date>.json`.
 
+## The console
+
+An owner who doesn't use a terminal works from a web page on their own machine:
+
+```sh
+employmentcrew console --ws <their folder> --open
+```
+
+It lists the questions the crew has left for them, one form each (what it still wants to know about their
+career, kept in the fact bank's `questions:`, and questions about the search itself), with where the search
+stands, their applications, and their search targets and company boards. Each answer is saved in their own
+words at once; the crew's next run turns it into facts. It serves 127.0.0.1 only; crewkit's `docs/console.md`
+has the design, and `src/employmentcrew/config/ui.yaml` what this crew shows.
+
 ## Layout
 
 The repository is a CrewAI project (`crewai create crew` lays one out the same way), with two

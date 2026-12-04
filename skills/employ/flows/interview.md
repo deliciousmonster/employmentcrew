@@ -1,8 +1,9 @@
 # Interview
 
 **Reads:** `<ws>/facts/facts.yaml`, `<ws>/profile/linkedin.md`, the owner's base resume,
-`<ws>/state/targets.yaml`, `<crew>/knowledge/voice.md` with `<ws>/voice/voice.md`, and every file in
-`<ws>/interviews/`, so nothing the owner already answered is asked again.
+`<ws>/state/targets.yaml`, `<crew>/knowledge/voice.md` with `<ws>/voice/voice.md`, the bank's `questions:`
+(`employmentcrew facts questions --ws <ws>`), and every file in `<ws>/interviews/`, so nothing the owner already
+answered, or still has waiting, is asked again.
 **Tools (lead):** `AskUserQuestion`.
 
 The interview finds what the bank doesn't yet say about the owner and asks them for it. The
@@ -23,7 +24,23 @@ question serves that position or the job search behind it.
      `keywords.txt` files that the bank can't support.
    - Proof outside the resume: talks, posts, open source, advisory roles, references.
    Rank the gaps by how much each would move a search for `target.title` in `target.sectors`.
-2. **Ask, in rounds.** Each round is one AskUserQuestion call with up to four questions, the
+   A gap the bank already asks about in `questions:` is not a new gap; one the owner has answered there is
+   step 3's to file.
+2. **Ask, in rounds, or leave the questions in the bank.** When the owner isn't in the session (an operator
+   runs it, or the owner stops before the gaps run out), each gap left becomes a question in the bank, for the
+   owner to answer in the console:
+
+   ```bash
+   employmentcrew facts ask --ws <ws> --about <role id, or person.<field>, education, target, positioning, skills> --question "<one question>" --why "<what an answer adds>"
+   ```
+
+   One question per entry, about one thing: "How large was your team at Moxie?" and "What were your titles at
+   Moxie?" are two entries, never one question with six parts. Write it to the owner in the second person, in
+   words they'd use, and put what a yes changes in `--why`. A career question never goes in the SDLC
+   `interview.md` at the workspace root: that file holds questions about the search itself (its brief and
+   requirements), and an open entry there holds the whole search at the interview stage. With the owner in the
+   session, ask in rounds:
+ Each round is one AskUserQuestion call with up to four questions, the
    highest-ranked gaps first. For every question:
    - The question names the gap and ends with what a yes leads to, e.g. "Is the platform's CI/CD
      run by agents today? Yes adds an agentic-operations bullet and a LinkedIn skill."
@@ -35,7 +52,11 @@ question serves that position or the job search behind it.
    - The owner adds detail in the "Other" field or in notes. Ask for figures there when the gap is a
      missing number.
    - Use multiSelect only where answers can coexist (which AI workloads, which clouds).
-3. **Record each round before the next.** Write each confirmed answer into `facts.yaml` as a new
+3. **Record each round before the next, and file what the owner answered in the console.** Each bank question
+   with `state: answered` is the owner's words, verbatim; turn them into facts exactly as an answer given here,
+   then run `employmentcrew facts file --ws <ws> <id> --facts <fact ids>`, which moves the question and its answer
+   to `<ws>/interviews/<date>.md` with the facts it became. A question an answer here has made moot goes the same
+   way with `employmentcrew facts withdraw --ws <ws> <id> --why "<why>"`. For an answer given in this session: Write each confirmed answer into `facts.yaml` as a new
    fact or an edit to one, with `source: answer-<date>` and keywords. Anything not yet true
    (planned, in progress) gets `status: planned` and a `note:` saying resumes may describe it
    only as work in progress. Append the round to `<ws>/interviews/<date>.md`: each question, the

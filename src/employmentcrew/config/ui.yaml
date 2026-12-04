@@ -1,0 +1,48 @@
+# The console: `employmentcrew console` serves this page over one workspace (crewkit.console, crewkit's
+# docs/console.md). Every label here is read by the owner, who may never have opened a terminal: write them in
+# their words, not the crew's commands. Paths are layout.yaml path names.
+
+title: Job search
+workspace: facts/facts.yaml
+
+providers:
+  bank-questions:
+    command: [facts, --ws, "{ws}", questions]
+    watch: [facts]
+  search-questions:
+    command: [sdlc, --ws, "{ws}", questions]
+    watch: [interview]
+
+views:
+  - id: questions
+    title: Questions for you
+    kind: questions
+    provider: bank-questions
+    answer: [facts, --ws, "{ws}", answer, "{id}", --state, "{state}"]
+  - id: state
+    title: Where things stand
+    kind: markdown
+    path: state
+  - id: applications
+    title: Applications
+    kind: markdown
+    path: status
+  - id: search-questions
+    title: About the search
+    kind: questions
+    provider: search-questions
+    answer: [sdlc, --ws, "{ws}", answer, "{id}", --state, "{state}"]
+
+actions:
+  - id: tracker
+    label: Rebuild the applications list
+    mode: tool
+    command: [tracker, --ws, "{ws}"]
+
+config:
+  - id: targets
+    title: What to search for
+    path: targets
+  - id: companies
+    title: Company boards
+    path: companies

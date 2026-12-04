@@ -72,3 +72,8 @@ phrasing: []
 # The words a draft would use to claim what a `person.<key>: false` rules out, whole words, case as
 # written: outreach's `limits` gate fails a draft that uses them. e.g. {acme_cloud_experience: [AcmeCloud]}
 limit_terms: {}
+
+# What the crew still wants to know from you, beside the facts each answer would fill. No resume reads
+# these; an answer becomes facts when the crew files it, and the question moves to interviews/<date>.md.
+# `employmentcrew facts` keeps this block; answer them in the console.
+questions: []

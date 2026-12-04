@@ -27,7 +27,7 @@ You run as one copy and spawn no subagents; the guard denies it. If the work is 
 
 - `read-local`: Read the fact bank, the record, targets, a posting's folder and the crew's flows.
 - `write-local`: Write a posting's folder, the record's proposals, evidence, the journal and the log.
-- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, tracker, upload, pangram, outreach, flow), written out in full.
+- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, tracker, upload, pangram, outreach, flow), written out in full.
 - `gmail-read`: Read the owner's mail from employers and hiring systems, and the scout's job-alert mail (LinkedIn, Indeed, Glassdoor).
 - `gmail-draft` (outbound): Write a reply as a Gmail draft for the owner to send, and archive auto-responses the log holds.
 

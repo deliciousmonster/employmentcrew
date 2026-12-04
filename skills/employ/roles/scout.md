@@ -26,7 +26,7 @@ Split only when the work divides into pieces of about the same size, so the copi
 
 - `read-local`: Read the fact bank, the record, targets, a posting's folder and the crew's flows.
 - `write-local`: Write a posting's folder, the record's proposals, evidence, the journal and the log.
-- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, tracker, upload, pangram, outreach, flow), written out in full.
+- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, tracker, upload, pangram, outreach, flow), written out in full.
 - `web-read`: Read public pages - a job board posting, a company's site, what a person published about their work.
 - `chrome-read`: Read pages in the owner's signed-in Chrome, one tab of the crew's own at a time.
 - `chrome-script`: Run the crew's page scripts (flows/browser/) on a careers page or a LinkedIn people page; reading only, never a form, a message or a connect.

@@ -19,7 +19,8 @@ from crewkit import app
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLER = set(app.INSTALLER)
 COMMANDS = {name: f"employmentcrew.tools.{name}" for name in
-            ("scouts", "record", "tracker", "inbox", "upload", "workspace", "pangram", "ats_check", "build_resume", "usage", "flow", "outreach")}
+            ("scouts", "record", "tracker", "inbox", "upload", "workspace", "pangram", "ats_check", "build_resume", "usage", "flow", "outreach",
+             "facts")}
 COMMANDS["brief"] = "employmentcrew.brief"
 COMMANDS["render"] = "employmentcrew.render:main"  # the role briefs, agents and roles.json
 COMMANDS["sdlc"] = "employmentcrew.tools.sdlc"  # crewkit's `sdlc`; init also refreshes AGENTS.md's map

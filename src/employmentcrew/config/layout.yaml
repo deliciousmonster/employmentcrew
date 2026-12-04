@@ -57,7 +57,7 @@ map:
   - path: knowledge/
     holds: "Durable notes about this search, one fact a file. `INDEX.md` says what each role loads; `roles/<role>.md` is each role's slice: the rulings and notes that bind it."
   - path: facts/facts.yaml
-    holds: "The fact bank: every role, date, title, figure and claim, each with its source. The only input to any resume, letter, form answer or LinkedIn field."
+    holds: "The fact bank: every role, date, title, figure and claim, each with its source. The only input to any resume, letter, form answer or LinkedIn field. Its `questions:` are what the crew still wants to know from the owner, each beside the role or field it would fill; no resume reads them, and a filed answer moves to interviews/<date>.md."
   - path: record/
     holds: "How the career is told: bullets citing their facts, narratives, LinkedIn's sections and one spec per base resume. LinkedIn and the base resumes are rendered from it."
   - path: profile/
@@ -69,7 +69,7 @@ map:
   - path: voice/voice.md
     holds: "The owner's own voice: approved summary, diction, the names that carry their pedigree."
   - path: interviews/<date>.md
-    holds: "Each interview round: questions, answers, what they unlocked."
+    holds: "Each interview round and each question filed from the bank: the question, the owner's words, the facts they became."
   - path: applications/
     holds: "`log.json` (every posting and its state), `status.md` (the table rebuilt from it), `scout/<date>.md` (each scout survey's scores), and one folder per posting, `<date> <Company> - <Role>/`: the posting, the fit, the tailored resume and letter, the PDFs sent, and `outreach/` (the people there who share the owner's history, each one's sourced research and draft message, and `targets.md`, ranked by the estimated chance of a reply)."
   - path: evidence/<date>/

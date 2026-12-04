@@ -23,7 +23,8 @@ writes only inside `<ws>`.
    owner. On a re-run, add only what the bank lacks and list each conflict with an existing fact
    instead of changing it.
 3. **Confirm with the owner.** Survey in rounds of up to four questions, as **Interview** step 2
-   does:
+   does. What only the owner can answer and the person in the session can't (an operator onboarding for them)
+   goes into the bank as questions, as **Interview** step 2 says, never into the SDLC `interview.md`:
    - The target title and sectors (`target:`), with the resume's own title as the first option.
    - Work authorization, sponsorship, location and travel (`person:`), which form answers need.
    - Any fact the resume states loosely (a range, "several", a figure without its unit), and any

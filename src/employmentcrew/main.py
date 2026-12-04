@@ -14,11 +14,14 @@ import os
 import sys
 from pathlib import Path
 
+from crewkit import app
+
 ROOT = Path(__file__).resolve().parents[2]
-INSTALLER = {"install", "uninstall", "doctor", "update", "lint"}
+INSTALLER = set(app.INSTALLER)
 COMMANDS = {name: f"employmentcrew.tools.{name}" for name in
             ("scouts", "record", "tracker", "inbox", "upload", "workspace", "pangram", "ats_check", "build_resume", "usage", "flow", "outreach")}
 COMMANDS["brief"] = "employmentcrew.brief"
+COMMANDS["render"] = "employmentcrew.render:main"  # the role briefs, agents and roles.json
 COMMANDS["sdlc"] = "employmentcrew.tools.sdlc"  # crewkit's `sdlc`; init also refreshes AGENTS.md's map
 COMMANDS["wake"] = "crewkit.wake"  # the Lead's wake cron runs `employmentcrew wake check --session <id>`
 
@@ -52,20 +55,8 @@ def kickoff(args: list, dry: bool = False) -> None:
 
 
 def main() -> None:
-    word = sys.argv[1] if sys.argv[1:] else ""
-    if word == "render":
-        from employmentcrew import render
-
-        sys.exit(render.main(sys.argv[2:]))
-    if word in INSTALLER:
-        from crewkit import install
-
-        sys.exit(install.main(sys.argv[1:], root=ROOT))
-    if word and not word.startswith(("/", "~", ".", "-")):  # a tool, or a word that is none: the list
-        from crewkit.commands import dispatch
-
-        sys.exit(dispatch(COMMANDS, sys.argv[1:], prog="employmentcrew"))
-    run()
+    """`employmentcrew <command>` through crewkit.app; a path, a flag or nothing is the headless CrewAI run."""
+    sys.exit(app.main("employmentcrew", ROOT, COMMANDS, default=kickoff))
 
 
 def run() -> None:

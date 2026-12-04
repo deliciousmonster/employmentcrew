@@ -27,7 +27,8 @@ from pathlib import Path
 
 import yaml
 from crewkit import workspace
-from crewkit.sdlc import DELIVERABLES, SDLC_MAP
+from crewkit.layout import WorkspaceLayout
+from crewkit.sdlc import DELIVERABLES
 
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE = ROOT / "templates" / "workspace"
@@ -41,29 +42,11 @@ AGENTS, FACTS, TARGETS, STATE, SETTINGS, VOICE = (PATHS[k] for k in ("agents", "
 LOG, STATUS, SCOUT, APPLICATIONS = (PATHS[k] for k in ("log", "status", "scout", "applications"))
 EVIDENCE, BASE, ARCHIVE = PATHS["evidence"], PATHS["base"], PATHS["archive"]
 LEGACY = Path(LAYOUT["legacy"]["root"])
-MAP_OPEN, MAP_CLOSE = "<!-- map: the crew's config/layout.yaml; rewritten by workspace.py -->", "<!-- /map -->"
 # the layout's rows, then crewkit's SDLC deliverables (brief.md, interview.md, requirements.md, design/, development.md)
-MAP = LAYOUT["map"] + [{"path": p, "holds": h} for p, h in SDLC_MAP.items()]
-
-
-def render_map() -> str:
-    rows = [f"| `{r['path']}` | {r['holds']} |" for r in MAP]
-    return "\n".join([MAP_OPEN, "| Path | What it holds |", "|---|---|", *rows, MAP_CLOSE])
-
-
-def write_map(ws: Path) -> bool:
-    """Rewrite the map between the markers in ws/AGENTS.md; True when it changed."""
-    f = Path(ws) / AGENTS
-    if not f.exists():
-        return False
-    text = f.read_text()
-    m = re.search(re.escape(MAP_OPEN.split(":")[0]) + r".*?" + re.escape(MAP_CLOSE), text, re.S)
-    if not m:
-        return False
-    new = text[:m.start()] + render_map() + text[m.end():]
-    if new != text:
-        f.write_text(new)
-    return new != text
+LAYOUT_FILE = WorkspaceLayout(LAYOUT, by="workspace.py", style="table", map_key="agents")
+MAP_OPEN, MAP_CLOSE = LAYOUT_FILE.map_open, "<!-- /map -->"
+MAP = [{"path": p, **e} for p, e in LAYOUT_FILE.map.items()]
+render_map, write_map = LAYOUT_FILE.render_map, LAYOUT_FILE.write_map
 
 
 def slug(text: str) -> str:

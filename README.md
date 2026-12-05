@@ -77,13 +77,17 @@ additions: `skills/employ/`, the same crew run by Claude Code, and `templates/wo
 owner's folder as it starts.
 
 ```
+crew.spec.yaml             the crew's source: its commands, headless run, guard checks, install tables and every
+                           config file. `crewkit spec generate` writes config/, main.py, guard.py, the
+                           [tool.crewkit] tables and tests/test_contract.py from it; edit the spec, not those
 knowledge/                 what the crew knows, read by both runtimes
   voice.md                 the employment voice and the checklist run on every draft
   catalog.yaml             every job board and source the scouts can read (companies are the owner's)
 src/employmentcrew/
-  main.py                  entry points: run_crew, dry_run, and employmentcrew install|uninstall|doctor|render
-                           and `employmentcrew <tool>` for each tool (COMMANDS), on PATH through the launcher
-                           `install` writes to ~/.local/bin
+  main.py                  generated: run_crew, dry_run, and `employmentcrew <command>` for crewkit's commands
+                           and each tool the spec's cli: names, on PATH through the launcher `install` writes
+  run.py                   the headless CrewAI run main.py calls
+  guard.py                 generated: the PreToolUse hook, crewkit's guard and then the spec's guard: checks
   render.py                `employmentcrew render [--check]`: .claude/agents/employ-<role>.md, one subagent per
                            role crew.yaml gives a claude_code entry, and .claude/roles.json, the guard's policy
   crew.py                  EmploymentCrew().crew(tasks, inputs), built by crewkit from config/

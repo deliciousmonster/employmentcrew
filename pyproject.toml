@@ -24,7 +24,7 @@ build-backend = "hatchling.build"
 packages = ["src/employmentcrew"]
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.29.0" }
+crewkit = { path = "/Users/jrepp/Developer/crews/crewkit", editable = true }
 
 [tool.crewai]
 type = "crew"
@@ -43,12 +43,12 @@ tools = "src/employmentcrew/config/tools.yaml"
 crew = "src/employmentcrew/config/crew.yaml"
 path = "skills/employ/flows/{flow}.md"
 
-# The role policy (.claude/roles.json), the never-lists (sdlc approve is the Lead's), and no resume PDF uploaded
-# without a passing ats_check on that file (src/employmentcrew/tools/guard.py, on crewkit.guard).
+# The role policy (.claude/roles.json), the never-lists (sdlc approve is the Lead's), and the crew's checks
+# (src/employmentcrew/guard.py, generated from the spec's `guard:`, on crewkit.hook).
 [[tool.crewkit.hooks]]
 event = "PreToolUse"
 matcher = "Bash|mcp__.*|WebFetch|WebSearch|Edit|Write|Agent|Task|CronCreate|CronList|CronDelete|TaskStop"
-command = "{crew_path}/.venv/bin/python {crew_path}/src/employmentcrew/tools/guard.py"
+command = "{crew_path}/.venv/bin/python {crew_path}/src/employmentcrew/guard.py"
 
 [[tool.crewkit.hooks]]
 event = "Stop"

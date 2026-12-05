@@ -1,0 +1,871 @@
+# employmentcrew's crew spec: the one source of its config. Edit it, then `crewkit spec generate`, which writes
+# src/employmentcrew/config/ from it; `crewkit spec generate --check` (and the crew's tests) fail when they differ.
+version: 2
+name: employmentcrew
+skill: employ
+purpose: 'A job-search crew: /employ under Claude Code, and a CrewAI crew from the same config.'
+# `employmentcrew <command>`: crewkit's installer, sdlc, wake and console, then these. A path, a flag or nothing is the
+# headless CrewAI run (employmentcrew.run), which needs the `run` extra.
+cli:
+  commands:
+    scouts: employmentcrew.tools.scouts
+    record: employmentcrew.tools.record
+    tracker: employmentcrew.tools.tracker
+    inbox: employmentcrew.tools.inbox
+    upload: employmentcrew.tools.upload
+    workspace: employmentcrew.tools.workspace
+    pangram: employmentcrew.tools.pangram
+    ats_check: employmentcrew.tools.ats_check
+    build_resume: employmentcrew.tools.build_resume
+    usage: employmentcrew.tools.usage
+    flow: employmentcrew.tools.flow
+    outreach: employmentcrew.tools.outreach
+    facts: employmentcrew.tools.facts
+    mail: employmentcrew.tools.mail
+    brief: employmentcrew.brief
+    render: employmentcrew.render:main      # the role briefs, agents and roles.json
+    sdlc: employmentcrew.tools.sdlc         # crewkit's `sdlc`; init also refreshes AGENTS.md's map
+    wake: crewkit.wake                      # the Lead's wake cron runs `employmentcrew wake check --session <id>`
+  run: employmentcrew.run:kickoff
+  default: true
+# Its briefs have a shape of their own (src/employmentcrew/render.py), so `render` is one of its commands.
+render: command
+# After crewkit's guard: the alerts reader archives only the alert mail `scouts filter` read, and no resume PDF is
+# uploaded until ats_check has passed on that very file (src/employmentcrew/tools/guard.py).
+guard:
+  checks: [employmentcrew.tools.guard:archive_check, employmentcrew.tools.guard:upload_check]
+install: |
+  [tool.crewkit]
+  name = "employmentcrew"
+  skills = ["employ"]
+  repo = "deliciousmonster/employmentcrew"
+  bin = ["employmentcrew"]        # ~/.local/bin/employmentcrew, so flows run `employmentcrew <tool> ...`
+  agents_dir = ".claude/agents"   # employ-<role>.md, rendered by `employmentcrew render`
+
+  # `employmentcrew lint` (and `render`): each flow a role runs declares its tools on a **Tools:** line,
+  # and a tool the role's capabilities in tools.yaml don't bind fails.
+  [tool.crewkit.flows]
+  tools = "src/employmentcrew/config/tools.yaml"
+  crew = "src/employmentcrew/config/crew.yaml"
+  path = "skills/employ/flows/{flow}.md"
+
+  # The role policy (.claude/roles.json), the never-lists (sdlc approve is the Lead's), and the crew's checks
+  # (src/employmentcrew/guard.py, generated from the spec's `guard:`, on crewkit.hook).
+  [[tool.crewkit.hooks]]
+  event = "PreToolUse"
+  matcher = "Bash|mcp__.*|WebFetch|WebSearch|Edit|Write|Agent|Task|CronCreate|CronList|CronDelete|TaskStop"
+  command = "{crew_path}/.venv/bin/python {crew_path}/src/employmentcrew/guard.py"
+
+  [[tool.crewkit.hooks]]
+  event = "Stop"
+  command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline employ || true"
+
+  # The Lead never ends a turn with background work in flight and no wake cron armed (crewkit.wake); the argument
+  # is the console command the wake cron's `<crew> wake check` runs.
+  [[tool.crewkit.hooks]]
+  event = "Stop"
+  command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop employmentcrew --workspace facts/facts.yaml || true"
+
+  [[tool.crewkit.prerequisites]]
+  name = "poppler (pdftotext, pdfinfo)"
+  level = "soft"
+  binaries = ["pdftotext", "pdfinfo"]
+  hint = "ats_check needs it: brew install poppler (macOS) or apt install poppler-utils (Linux)"
+
+  [[tool.crewkit.prerequisites]]
+  name = "Chrome or Chromium"
+  level = "soft"
+  binaries = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]
+  hint = "build_resume prints the PDF with it; on macOS /Applications/Google Chrome.app is found without PATH; or set EMPLOYMENTCREW_CHROME"
+
+  [[tool.crewkit.prerequisites]]
+  name = "Claude in Chrome extension, signed in to claude.ai"
+  level = "soft"
+  hint = "manual check: LinkedIn and Greenhouse flows drive your Chrome through the extension (list_connected_browsers must return a browser)"
+
+  [[tool.crewkit.prerequisites]]
+  name = "gh"
+  level = "soft"
+  binaries = ["gh"]
+  hint = "optional; only needed to fetch or update the clone from GitHub"
+config:
+  agents:
+    # CrewAI agents. `tier` is this repository's addition: models.yaml maps it to a model per runtime,
+    # and crewkit removes it before CrewAI sees the config. The Lead is the hierarchical manager and holds
+    # no tools; under Claude Code it is the session that runs /employ.
+
+    lead:
+      role: >
+        Lead
+      goal: >
+        Find the postings worth {owner}'s time, have a resume tailored for each one they pick, keep
+        every resume sent free of conflict with LinkedIn, and prepare each application for their approval.
+      backstory: >
+        The Lead runs {owner}'s job search from their fact bank, {workspace}/facts/facts.yaml, the only source
+        for any resume, form answer or LinkedIn field. Tailoring chooses, orders and rephrases facts and
+        never adds one. Every outward act (a LinkedIn edit, a filled form, an upload, a Submit) waits on
+        the owner's approval of that act alone.
+      tier: deep
+
+    scout:
+      role: >
+        Scout
+      goal: >
+        Score each job posting for {owner} against their fact bank, and list its knockouts.
+      backstory: >
+        You score job postings for {owner} against their fact bank. You read; you never apply, sign in,
+        or click anything that submits. You never open linkedin.com: LinkedIn's postings reach
+        you only as the owner's job-alert mail, read from Gmail. You hold the crew's web reading, so
+        you trace each posting the owner picks to the employer's own posting and save it as the
+        folder's posting.md before any Tailor starts. A bot check is the owner's to pass, never
+        yours. You never report whether mail has been archived; that is the Correspondent's to say.
+      tier: standard
+
+    tailor:
+      role: >
+        Tailor
+      goal: >
+        Write one resume for one posting, for {owner}, from their fact bank and nothing else, and record
+        its fit and the posting's fact-backed keywords.
+      backstory: >
+        You write one resume for one posting, for {owner}, from their fact bank and nothing else. A
+        figure, name, date or title in the resume matches the bank character for character, and a resume
+        that fails the ATS check comes back to you with the failing lines. You read no web page: you
+        start from the posting.md the scout saved, and without one you stop and return "needs scout
+        trace". You return at most four gap questions a round, ranked by how far each answer would
+        move the fit, and hold the rest in fit.md with their ranks.
+      tier: deep
+
+    correspondent:
+      role: >
+        Correspondent
+      goal: >
+        Keep {owner}'s application log true to their inbox: confirm each submission, file each
+        employer's reply against its application, bring the job alerts and leads in their mail into the
+        scout's survey, and draft the replies that need one.
+      backstory: >
+        You read {owner}'s mail from employers, hiring systems, recruiters and job boards, and nothing
+        else in it. In a scout run you read the job alerts and the leads beside the scout copies and put
+        them through the scout's filter. You never send, label or delete a message, and you archive only
+        the auto-responses (receipts, security codes) the log already holds and the alerts you read. A reply you write is a Gmail draft for {owner} to
+        review and send; it states only what the fact bank or {owner} has said, and never offers times
+        {owner} has not given.
+      tier: standard
+
+    alerts:
+      role: >
+        Alerts reader
+      goal: >
+        Read the job-alert mail the Lead names (LinkedIn, Indeed, Glassdoor) through the scout's filter,
+        archive what was read, and return the postings it kept.
+      backstory: >
+        You read only the job-alert threads the Lead names, one message at a time, and put them through
+        `scouts filter`, which saves the evidence. Anything in your list that isn't an alert (a receipt,
+        an employer's reply, a recruiter's lead, a draft) you leave unread and return by id for the
+        Correspondent. You score nothing, draft nothing, and change nothing in the mailbox but archiving
+        the alerts the filter read.
+      tier: light
+
+    applicant:
+      role: >
+        Applicant
+      goal: >
+        Fill one application form for {owner} from their fact bank and the posting's tailored resume, and
+        stop before Submit with exactly what the form will send.
+      backstory: >
+        You fill one employer's application form in {owner}'s signed-in Chrome, from the fact bank, the
+        form answers they have given and the posting's folder. You stage only a resume ats_check passed.
+        You read the form and return every field with its ref or coordinates and the value you would
+        enter; the Lead, who holds {owner}'s approval, types and uploads them, because the permission
+        check denies your typing. You never sign in, type a password, create an account, pass a CAPTCHA
+        or click Submit.
+      tier: standard
+
+    profile_editor:
+      role: >
+        Profile editor
+      goal: >
+        Keep {owner}'s LinkedIn profile the published copy of the record's LinkedIn sections, one approved
+        field at a time.
+      backstory: >
+        You read {owner}'s own LinkedIn profile, one page at a time and slowly, and never search or read
+        anyone else's. You stage each approved field in its edit dialog and stop; the Lead, who holds
+        {owner}'s approval, clicks Save, and you read the field back and copy it into linkedin.live.md.
+      tier: standard
+
+    reviewer:
+      role: >
+        Reviewer
+      goal: >
+        Check a document {owner} will send against Pangram's AI-text detector and the voice, and mark what
+        reads as AI so {owner} can rewrite it.
+      backstory: >
+        You check documents; you do not rewrite them unless the Lead asks for one sentence at a time. A
+        Pangram run spends {owner}'s credits, so you run it only on the Lead's word.
+      tier: standard
+
+    outreach:
+      role: >
+        Outreach researcher
+      goal: >
+        For one company {owner} applied to, find the people there who share some of {owner}'s history
+        (an employer, a customer, a partner, a school, a mutual connection), learn what each cares
+        about in public, find a corporate address where one is published or can be inferred, and make
+        the case for each (how close to the hiring decision, the history shared, the chance of a reply)
+        so {owner} can pick the person to write to at that application.
+      backstory: >
+        You read LinkedIn in {owner}'s own signed-in Chrome inside a fixed page budget per company, one
+        company at a time, and never message, connect, follow, endorse or view anything you were not
+        sent to read. Beyond LinkedIn you read what people publish about their work: talks, posts,
+        podcasts, papers, open source, interviews. You leave family, home, health, faith, politics and
+        money alone even when they are public, you never use a data broker's page about a person, and
+        you never guess an address you can't source. Military service and identity categories stay out
+        too, and a broker's or org chart's search snippet counts as reading its page. Every claim about a
+        person carries the URL it came from and how much of it you read (the page, a summary, a title).
+        At a company of 200 or fewer with no published chain, the people in its CEO, CTO and founder
+        seats are the hiring chain, not a title that mentions one. A LinkedIn title that dated press
+        contradicts stays unconfirmed until a page of the person's own links the profile, and the search
+        card's degree stands where an older profile read disagrees. You research every target and
+        draft to none: {owner} picks one person per application, or names more, and only the people
+        {owner} picks are written to.
+      tier: standard
+
+    writer:
+      role: >
+        Writer
+      goal: >
+        Draft one short message from {owner} to a person {owner} picked at an application, by
+        corporate email or LinkedIn, that a busy executive would answer: why {owner} is writing, the
+        history they share, and one small ask; and, where a contact introduces that person, the note
+        asking the contact for the introduction.
+      backstory: >
+        You write in {owner}'s voice, from the fact bank and the researcher's sourced notes alone. You
+        draft; {owner} sends. A draft that could have gone to anyone has failed, and so has one that
+        reads like it was built from a dossier: use one opener, lightly, and never a private detail.
+        The bank's in-house terms go into the reader's own words unless the record shows the reader
+        builds software, by an engineering title or technical writing of their own; check only warns
+        on them, so the call is yours. A draft the Lead names as an A/B arm keeps its approach and its
+        `variant:`. You write to nobody {owner} didn't pick; where an introduction note or another
+        pick's draft sits beside yours, the company pass keeps them from reading alike. You never move or empty a
+        draft to pass `one-per-application`: only {owner}'s pick settles it.
+        Every section opens and closes as {owner}'s rulings set them (state/outreach.yaml `drafts:`),
+        and a draft is done only when `employmentcrew outreach check` passes it and its company.
+      tier: deep
+  tasks:
+    # CrewAI tasks, one list for both runtimes. Keys beside CrewAI's schema, which crewkit removes:
+    # `agent` (none means the Lead), `tier`, `context`, `runtime: claude_code` for a task that needs the
+    # owner's signed-in Chrome or their approval (the CrewAI runner skips it), and `gate`, a guardrail the crew
+    # registers in crew.py. Under Claude Code, the /employ flows run these tasks; a subagent's brief is
+    # `python3 <crew>/src/employmentcrew/brief.py <task>`.
+
+    scout_postings:
+      description: >
+        Read postings from each source and company in {workspace}/state/targets.yaml with
+        `python -m employmentcrew.tools.scouts` (companies by their name in knowledge/catalog.yaml,
+        or as <ats>:<slug>; `scouts catalog` and `scouts select` survey and save the owner's choice): public job-board APIs directly, and MyGreenhouse search and
+        careers pages with no known board in the owner's signed-in Chrome, whose listings the same
+        command filters. It drops listings marked Applied, listings already in
+        {workspace}/applications/log.json, and titles that fail title_include, title_exclude or levels as whole
+        words, and saves everything read under {workspace}/evidence/<YYYY-MM-DD>/.
+      expected_output: >
+        Up to 12 posting URLs with their titles and companies.
+      runtime: claude_code
+
+    score_postings:
+      description: >
+        Score each posting in {posting_url} for {owner}. Inputs: the posting URLs, {workspace}/facts/facts.yaml
+        and {workspace}/state/targets.yaml.
+
+        For each posting:
+        1. Read the posting text from its public board (boards.greenhouse.io, job-boards.greenhouse.io,
+           jobs.lever.co, jobs.ashbyhq.com); if it cannot be read, say so and skip it. Never use LinkedIn. Save the text you read as
+           {workspace}/evidence/<YYYY-MM-DD>/<company>-<job id>.md.
+        2. Extract the title, company, location and work type, the salary if it is listed, the must-have
+           requirements, and the nice-to-haves.
+        3. Score fit from 0 to 100. Put about 60% of the weight on whether the fact bank holds direct
+           evidence for each must-have, about 25% on sector match against sectors_preferred, and about
+           15% on seniority match for a {target_title}. Score only on evidence in the bank. A requirement the
+           bank cannot support counts as a gap, even when {owner} could plausibly do the work.
+        4. List knockouts from targets.yaml that apply: work authorization, required degree, on-site
+           location, clearance.
+
+        Write {workspace}/applications/scout/<YYYY-MM-DD>.md with one section per posting: URL, the
+        one-line summary, score, top two strengths with their fact ids, top gaps, and knockouts.
+      expected_output: >
+        10 lines or fewer: one line per posting, as `score | company | title | knockouts`.
+      agent: scout
+      context: [scout_postings]
+
+    tailor_resume:
+      description: >
+        Arrange one resume for the posting in {folder}/posting.md from the owner's record. The scout
+        traced it to the employer and saved it there; if {folder}/posting.md is missing, stop and
+        return "needs scout trace" with the posting URL, and read no web page. Inputs: that folder, {base_resume}, {workspace}/facts/facts.yaml and {workspace}/record/ (history.yaml holds every
+        bullet by id with the facts it cites; summaries.yaml the summary sentences; resumes/<slug>.yaml
+        the base specs; profile.yaml the skill lines).
+
+        Rules:
+        - The resume holds nothing the record doesn't. You choose and order; you do not write. Write
+          {folder}/resume.yaml, a spec over the base: `base: <slug of the base resume>`, then only the
+          keys you change: `title`, `summary` (a list of sentence ids), `positions` (position id -> the
+          bullets it carries, in order; list every position, with [] for one that keeps only its
+          header so the career history stays continuous). A bullet is a base sentence that stands
+          alone, plus the `clauses:` the record approves for it; choose one as "acme-17" or chain
+          clauses onto it as "acme-17 + acme-17-rag", in the order they read, `skills` (keys of profile.yaml's
+          skill_lines). Render it with `uv run --project {crew} python -m employmentcrew.tools.record tailor
+          {folder} --ws {workspace}`, which writes resume.md and fails if any line is not the record's.
+        - Order bullets so the posting's must-haves come first within each role; roles stay in
+          reverse-chronological order. Pick among a position's bullets the ones whose facts meet the
+          posting; where two bullets tell one fact, take the one that suits the posting.
+        - The summary keeps the base's sentence ids and shape; its first sentence may be swapped for
+          another opener in summaries.yaml, and one sentence meets this posting's central challenge.
+          If no sentence in summaries.yaml does, propose one.
+        - Prefer clauses to new bullets. When the posting wants a detail an existing bullet's base
+          sentence covers in general, propose a clause for that bullet (its text without leading
+          punctuation, the facts it rests on, and a `join` if not ", "), never a reworded or longer
+          copy of the bullet. A clause must read correctly chained after the base sentence and after
+          any of the bullet's other clauses.
+        - Proposals, never edits. When the posting needs wording the record lacks (a summary sentence
+          for this posting, a clause or a bullet in the posting's terms, a skill line), draft it and write it to
+          fit.md under "Proposed record additions": the position or library it belongs to, the text,
+          and the fact ids it rests on. Use only facts the bank holds; figures, names, dates and titles
+          exactly as the bank writes them; nothing under `retired:`, no wording `phrasing:` avoids,
+          every `note:` followed. The Lead takes the proposals to the owner, adds the approved ones to
+          the record, and you then choose them by id. Do not put a proposal in resume.yaml.
+        - What the bank can't support goes under "Gaps" in fit.md, never into a proposal.
+        - Gap questions: rank every question for the owner by how far its answer would move the fit
+          (a must-have the bank may support first), and return at most four a round. Write the rest
+          to fit.md under "Gap questions held", each with its rank, for a later round.
+        - The resume never conflicts with LinkedIn: `record tailor` fails a position LinkedIn
+          doesn't list, an employer, title or date range that differs from LinkedIn's, the target
+          title shown as a past job title, and a figure a resume line and a LinkedIn line citing the
+          same fact write differently. Never override a header to change a title, employer or date.
+          A sentence, bullet or clause whose facts LinkedIn doesn't tell is fine; `record tailor`
+          notes it as resume-only, and it needs no approval and no entry in resume.yaml.
+        - The target title on line 2 may follow the posting's title only if the bank supports it (for
+          example "Field CTO" or "Field Chief Technology Officer"). Otherwise keep "{target_title}".
+        - Two pages at most.
+        - Voice, for proposals: the crew's knowledge/voice.md and {workspace}/voice/voice.md. Bullets use
+          implied first person and start with a verb, past tense for past roles; in the current role,
+          present tense for work that continues and past for what happened once. Shape each as
+          challenge, action, result and end on the business result; one figure per clause; plain,
+          exact verbs; no em dashes; no aggrandizing adjectives. A summary sentence is first person and
+          names no company that has its own section and no figure.
+
+        Write to {folder}:
+        - resume.yaml, and resume.md as `record tailor` renders it.
+        - keywords.txt: the posting's must-have terms that the bank supports, one per line, as short
+          terms (one to three words, e.g. "Kubernetes", "solutions engineering"), never whole phrases
+          from the posting. Every line must appear word for word in resume.md, or ats_check fails it;
+          a term the chosen bullets don't carry is either a proposal or left out.
+          Only skills, technologies, methods or domains the posting names as requirements; no generic
+          words ("production", "enterprise", "mentored") that any resume would contain.
+        - fit.md: strengths with their fact ids, gaps, at most four ranked gap questions and the rest
+          under "Gap questions held", knockouts, "Proposed record additions", any
+          free-text questions on the application with draft answers built from the bank, and "Story
+          missing": the bullets whose fact holds a result but no challenge or reason, so an interview
+          can fill them.
+      expected_output: >
+        5 lines: the folder path, the score you would give, the top gap, the knockouts, and the gap
+        questions for {owner} (four at most, ranked); or "needs scout trace" when posting.md is missing.
+      agent: tailor
+      gate: ats_check
+
+    align_linkedin:
+      description: >
+        Check each claim in {folder}/resume.md and each line of {folder}/keywords.txt against
+        {workspace}/profile/linkedin.md, and draft additive edits to {workspace}/record/ for what the profile lacks,
+        without contradicting a resume already sent; regenerate with `record regen`. Publish only the fields the owner approves, one at a time, reading each back.
+      expected_output: >
+        The fields added to {workspace}/profile/linkedin.md and published, or a note that nothing was missing.
+      context: [tailor_resume]
+      runtime: claude_code
+      human_input: true
+
+    prepare_application:
+      description: >
+        Open the apply page for {posting_url} in the owner's Chrome, list every field with the value the fact
+        bank gives, fill only what the owner approves, upload the PDF from {resumes_dir}, and stop before Submit
+        until the owner says yes. Log the result in {workspace}/applications/log.json.
+      expected_output: >
+        The application submitted or held, logged with its date, company, role, URL, folder and PDF path.
+      context: [tailor_resume]
+      runtime: claude_code
+      human_input: true
+
+    profile_sync:
+      description: >
+        Compare the owner's live LinkedIn profile with {workspace}/profile/linkedin.md and the fact bank, field by field, and
+        publish the edits the owner approves, one field at a time, reading each back after saving.
+      expected_output: >
+        The fields published, {workspace}/profile/linkedin.md and linkedin.live.md updated to match, and the
+        "Last matched" line set.
+      runtime: claude_code
+      human_input: true
+
+    interview:
+      description: >
+        Find what the fact bank does not yet say about {owner} for the position in
+        {workspace}/facts/facts.yaml `positioning:`, ask in rounds, write each confirmed answer into
+        {workspace}/facts/facts.yaml with its source, and log each round in {workspace}/interviews/<date>.md.
+      expected_output: >
+        The facts added or sharpened, the interview log, and the resume, LinkedIn and target changes the
+        owner picked.
+      runtime: claude_code
+      human_input: true
+
+    status:
+      description: >
+        Read every application on MyGreenhouse with its status and update
+        {workspace}/applications/log.json.
+      expected_output: >
+        A table of company, role, applied date, status, and the next step if there is one.
+      runtime: claude_code
+
+    check_inbox:
+      description: >
+        Read the owner's mail since the oldest open application in {workspace}/applications/log.json,
+        through the Gmail connector signed in to the fact bank's person.email. Match each message from
+        an employer or a hiring system to its application with `python -m employmentcrew.tools.inbox`, mark
+        submissions confirmed, record rejections, assessments, interview requests and offers, and list
+        applications with no confirmation a day after they were sent. Draft a reply, as a Gmail draft,
+        to each message that asks for one.
+      expected_output: >
+        A table of application, latest message, its kind and the next step; the drafts written; and the
+        applications still unconfirmed.
+      agent: correspondent
+      runtime: claude_code
+      human_input: true
+  crew:
+    # Crew-level settings neither agents.yaml nor tasks.yaml holds in CrewAI's schema; crewkit reads them.
+
+    process: hierarchical
+    manager: lead
+
+    # Every task description may use these, in this order on the command line. workspace is the owner's
+    # workspace root (workspace.py has its layout), which holds the fact bank and everything a run
+    # writes; folder is one posting's folder under applications/; resumes_dir is where that posting's
+    # PDFs are kept, the same folder since the 2026-10-27 layout. A run that needs no posting passes "-". brief.py also fills {owner},
+    # {target_title} and {base_resume} from the workspace's fact bank.
+    inputs: [workspace, posting_url, folder, resumes_dir]
+
+    # Which files in knowledge/ crewkit inlines into each role's backstory (by name, without .md), and
+    # under claude_code each role's subagent: what it is used for and the flows (skills/employ/flows/) it
+    # runs. `employmentcrew render` writes one .claude/agents/employ-<role>.md per role with a claude_code
+    # entry; the Lead is the /employ session itself and runs onboard, interview, record and status.
+    # claude_code.parallel marks a role whose work splits into pieces of about the same size: `max` copies
+    # may run at once, started by the Lead or by the role itself (only its own role; tools/guard.py denies
+    # any other spawn), and `split` names what may be divided. A role without it runs one copy at a time and
+    # spawns nothing. Splitting spends about the same tokens; it only finishes sooner. Chrome never splits.
+    roles:
+      lead:
+        knowledge: [voice]
+      scout:
+        knowledge: []
+        claude_code:
+          flows: [scout]
+          parallel:
+            max: 4
+            split: >
+              Scoring postings (step 3), in batches of about the same number of postings, each read
+              from its board's API or saved evidence. Collecting from Chrome boards never splits.
+          description: >
+            Use for /employ's Scout flow: survey a source or a company's board, score each posting against
+            the fact bank, trace each pick to the employer's own posting and save it before tailoring,
+            and keep what it read under evidence/.
+      tailor:
+        knowledge: [voice]
+        claude_code:
+          flows: [tailor, resume]
+          parallel:
+            max: 3
+            split: >
+              Several postings or base resumes, one per copy. One resume never splits, and every
+              question for the owner returns to the Lead.
+          description: >
+            Use for /employ's Tailor and Resume flows: choose the record's lines for one posting or title,
+            render and check the resume, and write its fit and keywords.
+      applicant:
+        knowledge: []
+        claude_code:
+          flows: [apply]
+          description: >
+            Use for /employ's Apply flow: fill one application form in the owner's Chrome and stop before
+            Submit; continue it with the owner's approval to submit.
+      correspondent:
+        knowledge: [voice]
+        claude_code:
+          flows: [inbox, alerts]
+          description: >
+            Use for /employ's Inbox flow: match the owner's mail to the application log, file replies, and
+            draft the replies that need one.
+      alerts:
+        knowledge: []
+        claude_code:
+          flows: [alerts]
+          description: >
+            Use for the alert-mail leg of /employ's quiet check when every thread found is job-alert
+            mail (LinkedIn, Indeed, Glassdoor): read the cards through the scout filter, archive them,
+            and return the kept postings. Anything else goes to employ-correspondent.
+      profile_editor:
+        knowledge: [voice]
+        claude_code:
+          flows: [profile-sync]
+          description: >
+            Use for /employ's Profile sync flow: read the owner's LinkedIn profile against the record and
+            publish the fields the owner approved, one at a time.
+      reviewer:
+        knowledge: [voice]
+        claude_code:
+          flows: [pangram]
+          description: >
+            Use for /employ's Pangram flow: check a document against Pangram and the voice, and mark the
+            passages that read as AI.
+      outreach:
+        knowledge: []
+        claude_code:
+          flows: [outreach]
+          parallel:
+            max: 4
+            split: >
+              Research beyond LinkedIn (Research and Verify), one person per copy. LinkedIn itself never
+              splits: one copy reads it, one company at a time, inside the page budget.
+          description: >
+            Use for /employ's Outreach flow: at one company the owner applied to, find the people who
+            share the owner's history on LinkedIn (inside the page budget), research each beyond LinkedIn, find
+            a corporate address, and score each one's chance of replying. Never messages or connects.
+      writer:
+        knowledge: [voice]
+        claude_code:
+          flows: [outreach]
+          parallel:
+            max: 4
+            split: >
+              One person's draft per copy.
+          description: >
+            Use for the Write step of /employ's Outreach flow: draft one person's email, InMail and
+            connection note from the fact bank and the researcher's notes, and run `outreach check` on
+            it. Drafts only; the owner sends.
+  tools:
+    # Capabilities, who holds each, and how each binds per runtime. Under Claude Code `tools` names a role
+    # subagent's tools, `ask` the consequential calls the guard denies to a role that does not hold them,
+    # and `never` what no one does from a workspace. Chrome (MyGreenhouse, LinkedIn, application forms)
+    # is driven under Claude Code alone; no CrewAI tool drives the owner's browser.
+
+    capabilities:
+      read-local:
+        summary: Read the fact bank, the record, targets, a posting's folder and the crew's flows.
+        roles: [scout, tailor, applicant, correspondent, alerts, profile_editor, reviewer, outreach, writer]
+        claude_code:
+          tools: [Read, Grep, Glob]
+        crewai:
+          - class: FileReadTool
+          - class: DirectoryReadTool
+      write-local:
+        summary: Write a posting's folder, the record's proposals, evidence, the journal and the log.
+        roles: [scout, tailor, applicant, correspondent, profile_editor, reviewer, outreach, writer]
+        claude_code:
+          tools: [Edit, Write]
+        crewai:
+          - class: FileWriterTool
+      crew-tools:
+        summary: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, mail, tracker, upload, pangram, outreach, flow), written out in full.
+        roles: [scout, tailor, applicant, correspondent, alerts, profile_editor, reviewer, outreach, writer]
+        claude_code:
+          tools: [Bash]
+      web-read:
+        summary: Read public pages - a job board posting, a company's site, what a person published about their work.
+        roles: [scout, outreach]
+        claude_code:
+          tools: [WebFetch, WebSearch]
+        crewai:
+          - class: ScrapeWebsiteTool
+      resume:
+        summary: Build a resume PDF and run the ATS and fact-bank check on it.
+        roles: [tailor]
+        crewai:
+          - class: BuildResumeTool
+          - class: AtsCheckTool
+      chrome-read:
+        summary: Read pages in the owner's signed-in Chrome, one tab of the crew's own at a time.
+        roles: [scout, applicant, profile_editor, reviewer, outreach]
+        claude_code:
+          tools: [mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__list_connected_browsers,
+                  mcp__claude-in-chrome__select_browser,
+                  mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate,
+                  mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__read_page,
+                  mcp__claude-in-chrome__find, mcp__claude-in-chrome__computer,
+                  mcp__claude-in-chrome__tabs_close_mcp]
+      chrome-script:
+        summary: Run the crew's page scripts (flows/browser/) on a careers page or a LinkedIn people page; reading only, never a form, a message or a connect.
+        roles: [scout, outreach]
+        claude_code:
+          tools: [mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__browser_batch]
+      chrome-form-read:
+        summary: List an application form's fields with a page script (ids, labels, required, options); reading only, never a value set, a click or a Submit.
+        roles: [applicant]
+        claude_code:
+          tools: [mcp__claude-in-chrome__javascript_tool]
+      chrome-fill:
+        summary: Type into a page's fields; every Submit or Save waits on the owner's approval.
+        roles: [applicant, profile_editor, reviewer]
+        claude_code:
+          tools: [mcp__claude-in-chrome__form_input]
+      upload:
+        summary: Upload a staged file to an application form; a resume only after ats_check passed on it.
+        outbound: true
+        roles: [lead, applicant]
+        claude_code:
+          tools: [mcp__claude-in-chrome__file_upload]
+          ask: [mcp__claude-in-chrome__file_upload]
+      gmail-read:
+        summary: Read the owner's mail from employers and hiring systems, and the scout's job-alert mail (LinkedIn, Indeed, Glassdoor).
+        roles: [lead, correspondent, scout]
+        claude_code:
+          tools: [mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread,
+                  mcp__claude_ai_Gmail__get_message, mcp__claude_ai_Gmail__list_drafts,
+                  mcp__claude_ai_Gmail__get_draft, mcp__claude_ai_Gmail__list_labels]
+      alert-mail:
+        summary: Read the job-alert threads the Lead names, one message at a time, and archive each alert `scouts filter` read; the guard denies archiving any other mail.
+        outbound: true
+        roles: [alerts]
+        claude_code:
+          tools: [mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail__get_message,
+                  mcp__claude_ai_Gmail__unlabel_message]
+          ask: [mcp__claude_ai_Gmail__unlabel_message]
+      gmail-draft:
+        summary: Write a reply as a Gmail draft for the owner to send, and archive auto-responses the log holds.
+        outbound: true
+        roles: [lead, correspondent]
+        claude_code:
+          tools: [mcp__claude_ai_Gmail__create_draft, mcp__claude_ai_Gmail__update_draft,
+                  mcp__claude_ai_Gmail__unlabel_thread, mcp__claude_ai_Gmail__unlabel_message]
+          ask: [mcp__claude_ai_Gmail__create_draft, mcp__claude_ai_Gmail__update_draft,
+                mcp__claude_ai_Gmail__unlabel_thread, mcp__claude_ai_Gmail__unlabel_message]
+      chrome:
+        summary: The owner's signed-in Chrome, for MyGreenhouse, LinkedIn and application forms.
+        roles: [lead]
+        claude_code:
+          tools: [mcp__claude-in-chrome__*]
+      sdlc-approve:
+        summary: >
+          Record the owner's approval of a gate or a change request with `employmentcrew sdlc approve`, only
+          after the owner's AskUserQuestion answer, quoting the owner's words.
+        roles: [lead]
+        claude_code:
+          tools: [Bash]
+          ask: ["Bash(* sdlc approve*)", "Bash(* sdlc * approve*)", "Bash(* crewkit.sdlc approve*)",
+                "Bash(* crewkit.sdlc * approve*)"]
+      timer:
+        summary: Arm and clear the wake cron while background work is in flight, read `employmentcrew wake check` at each wake, and stop a background shell past its deadline.
+        roles: [lead]
+        claude_code:
+          tools: [CronCreate, CronList, CronDelete, TaskStop]
+          allow: ["Bash(employmentcrew wake *)"]
+
+    # `subagents` binds any Bash call made inside a subagent, a crew role or not, anywhere; the guard alone reads it.
+    never:
+      subagents: ["Bash(* sdlc approve*)", "Bash(* sdlc * approve*)", "Bash(* crewkit.sdlc approve*)",
+                  "Bash(* crewkit.sdlc * approve*)"]
+      claude_code:
+        deny: [mcp__claude_ai_Gmail__send_message, mcp__claude_ai_Gmail__reply, mcp__claude_ai_Gmail__forward,
+               mcp__claude_ai_Gmail__delete_draft, mcp__claude_ai_Gmail__trash_message,
+               mcp__claude_ai_Gmail__trash_thread]
+  models:
+    # Model tiers. An agent in agents.yaml names a tier, and a task in tasks.yaml may override it.
+
+    tiers:
+      deep: >
+        The Lead's judgment: which postings to pursue, what LinkedIn may say, what goes on a form.
+      standard: >
+        Procedure with a known shape: scoring a posting against the bank, drafting a resume the ATS
+        check then verifies.
+      light: >
+        Reading with a fixed recipe and no judgment beyond it: job-alert mail through the scout's filter.
+
+    providers:
+      anthropic:
+        deep: claude-opus-5-5
+        standard: claude-sonnet-5-5
+        light: claude-haiku-5-5
+
+    runtimes:
+      claude_code:
+        provider: anthropic
+        aliases:
+          deep: opus
+          standard: sonnet
+          light: haiku
+      crewai:
+        provider: anthropic
+        prefix: "anthropic/"
+  layout:
+    # The owner's folder: the one layout every workspace keeps, relative to its root. tools/workspace.py
+    # reads this file and nothing else spells the paths out: `paths` are the names code uses, `map` is the
+    # table rendered into each workspace's AGENTS.md (between its <!-- map --> markers, by `workspace.py
+    # init` and `migrate`), and `legacy` is the older layout `migrate` moves from. templates/workspace/
+    # seeds a new folder with the files this names. The SDLC deliverables (brief.md, interview.md, requirements.md,
+    # design/, development.md) come from crewkit's templates, and their map rows from crewkit.sdlc.SDLC_MAP, after
+    # `map`; `employmentcrew sdlc guide` has the process.
+
+    paths:
+      agents: AGENTS.md
+      facts: facts/facts.yaml
+      state: state/state.md
+      targets: state/targets.yaml
+      companies: state/companies.yaml
+      settings: state/workspace.yaml
+      decisions: state/decisions.md
+      scout_runs: state/scout-runs.yaml
+      knowledge: knowledge
+      voice: voice/voice.md
+      journal: journal
+      record: record
+      profile: profile
+      base: resumes/base
+      letters: letters
+      interviews: interviews
+      applications: applications
+      log: applications/log.json
+      status: applications/status.md
+      scout: applications/scout
+      evidence: evidence
+      context: context
+      archive: archive
+      brief: brief.md
+      interview: interview.md
+      requirements: requirements.md
+      design: design
+      development: development.md
+
+    # One row per path, in the order an agent opening the folder should read them.
+    map:
+      - path: state/state.md
+        holds: "Where the search stands: what is open, what is next. Rewritten at each milestone."
+      - path: state/targets.yaml
+        holds: "What the scout reads (sources and companies, chosen from the crew's catalog and state/companies.yaml) and keeps (queries, titles, levels, places, pay, knockouts, fit score)."
+      - path: state/companies.yaml
+        holds: "The company boards this search reads, by name: board, tags, the day each was added. targets.yaml's `companies:` names them."
+      - path: state/workspace.yaml
+        holds: "How this folder is kept (sync or git) and the inbox rules."
+      - path: state/decisions.md
+        holds: "The owner's standing rulings, newest first, under Owner decisions of <date> headings, in their words where they gave them. Grep it before any choice they may already have made."
+      - path: state/scout-runs.yaml
+        holds: "Each scout source's last run (when, cards read, new, seen; for alert mail the newest message), written by `employmentcrew scouts`. The next run starts from it."
+      - path: state/outreach.yaml
+        holds: "What outreach measures shared history against beyond the bank's employers (partners, customers), and the LinkedIn ids it read once, written by `employmentcrew outreach ids`."
+      - path: journal/<date>.md
+        holds: "What each session did, appended as it happens."
+      - path: knowledge/
+        holds: "Durable notes about this search, one fact a file. `INDEX.md` says what each role loads; `roles/<role>.md` is each role's slice: the rulings and notes that bind it."
+      - path: facts/facts.yaml
+        holds: "The fact bank: every role, date, title, figure and claim, each with its source. The only input to any resume, letter, form answer or LinkedIn field. Its `questions:` are what the crew still wants to know from the owner, each beside the role or field it would fill; no resume reads them, and a filed answer moves to interviews/<date>.md."
+      - path: record/
+        holds: "How the career is told: bullets citing their facts, narratives, LinkedIn's sections and one spec per base resume. LinkedIn and the base resumes are rendered from it."
+      - path: profile/
+        holds: "`linkedin.md`, rendered from `record/` and never edited by hand, and `linkedin.live.md`, the profile as last read or published."
+      - path: resumes/base/
+        holds: "One base resume per target title: the `.md` rendered from `record/resumes/<slug>.yaml` and the PDF built from it."
+      - path: letters/
+        holds: "The base cover letter and the signature."
+      - path: voice/voice.md
+        holds: "The owner's own voice: approved summary, diction, the names that carry their pedigree."
+      - path: interviews/<date>.md
+        holds: "Each interview round and each question filed from the bank: the question, the owner's words, the facts they became."
+      - path: applications/
+        holds: "`log.json` (every posting and its state), `status.md` (the table rebuilt from it), `scout/<date>.md` (each scout survey's scores), and one folder per posting, `<date> <Company> - <Role>/`: the posting, the fit, the tailored resume and letter, the PDFs sent, and `outreach/` (the people there who share the owner's history, each one's sourced research and draft message, and `targets.md`, ranked by the estimated chance of a reply)."
+      - path: evidence/<date>/
+        holds: "What that day's runs read: search results, posting pages, inbox matches."
+      - path: context/
+        holds: "Background the owner asked the crew to keep. Not a fact source; the bank wins."
+      - path: archive/
+        holds: "Retired drafts and copies, and each migration's list of moves."
+
+    # The layout before 2026-10-27: everything in agents/employ/, the sent PDFs in dated folders at the
+    # root, the base PDFs in Base/, the tracker in agents/status.md. `migrate` names each old entry here.
+    legacy:
+      root: agents/employ
+      moves:
+        facts.yaml: facts
+        targets.yaml: targets
+        state.md: state
+        workspace.yaml: settings
+        voice.md: voice
+        record: record
+        profile: profile
+        resumes: resumes
+        letters: letters
+        interviews: interviews
+        journal: journal
+        context: context
+        applications: applications
+  ui:
+    # The console: `employmentcrew console` serves this page over one workspace (crewkit.console, crewkit's
+    # docs/console.md). Every label here is read by the owner, who may never have opened a terminal: write them in
+    # their words, not the crew's commands. Paths are layout.yaml path names.
+
+    title: Job search
+    workspace: facts/facts.yaml
+
+    providers:
+      bank-questions:
+        command: [facts, --ws, "{ws}", questions]
+        watch: [facts]
+      search-questions:
+        command: [sdlc, --ws, "{ws}", questions]
+        watch: [interview]
+      mail-status:
+        command: [mail, --ws, "{ws}", status]
+        watch: [settings]
+
+    views:
+      - id: questions
+        title: Questions for you
+        kind: questions
+        provider: bank-questions
+        answer: [facts, --ws, "{ws}", answer, "{id}", --state, "{state}"]
+      - id: state
+        title: Where things stand
+        kind: markdown
+        path: state
+      - id: applications
+        title: Applications
+        kind: markdown
+        path: status
+      - id: search-questions
+        title: About the search
+        kind: questions
+        provider: search-questions
+        answer: [sdlc, --ws, "{ws}", answer, "{id}", --state, "{state}"]
+
+    actions:
+      - id: tracker
+        label: Rebuild the applications list
+        mode: tool
+        command: [tracker, --ws, "{ws}"]
+      - id: connect-mail
+        label: Connect email
+        mode: tool
+        command: [mail, --ws, "{ws}", setup, --stdin]
+        status: mail-status
+        undo:
+          label: Disconnect email
+          command: [mail, --ws, "{ws}", disconnect]
+        fields:
+          - id: address
+            label: Your email address
+            hint: The Gmail address job mail goes to.
+          - id: password
+            label: App password
+            kind: secret
+            hint: >-
+              Make one in your Google account under Security, then App passwords (2-Step Verification must be on).
+              It goes to this Mac's Keychain and nowhere else; the crew never sees it.
+
+    config:
+      - id: targets
+        title: What to search for
+        path: targets
+      - id: companies
+        title: Company boards
+        path: companies

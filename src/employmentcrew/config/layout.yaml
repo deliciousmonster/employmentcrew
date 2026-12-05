@@ -1,3 +1,4 @@
+# Generated from crew.spec.yaml by `crewkit spec generate`; edit the spec, then generate.
 # The owner's folder: the one layout every workspace keeps, relative to its root. tools/workspace.py
 # reads this file and nothing else spells the paths out: `paths` are the names code uses, `map` is the
 # table rendered into each workspace's AGENTS.md (between its <!-- map --> markers, by `workspace.py

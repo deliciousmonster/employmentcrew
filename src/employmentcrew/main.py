@@ -1,72 +1,60 @@
-# The crew's entry points, as CrewAI lays them out (pyproject's [project.scripts]):
-#   uv run --extra run run_crew [--dry-run] <workspace> <posting_url> <folder> <resumes_dir> <task> [<task> ...]
-#   uv run --extra run dry_run <workspace> - - - score_postings tailor_resume
-#   uv run --project <clone> employmentcrew install|uninstall|doctor|update|lint
-#   uv run --project <clone> employmentcrew render [--check]   the role subagents and roles.json
-#   employmentcrew <tool> ...   each tool in COMMANDS, from the launcher `install` puts on PATH
-# install, uninstall, doctor and update go to crewkit's installer and import nothing from CrewAI; the rest is
-# the headless CrewAI run, which needs the `run` extra. CREW_LLM_BACKEND picks who pays for it: api
-# (an API key), plan (each call through `claude -p` on the Claude plan Claude Code is signed in to) or
-# auto, the default (the key when one is set or filed, else the plan). Tasks marked
-# runtime: claude_code are skipped; /employ runs them. crewkit's own CLI takes only crew.yaml's
-# inputs, so this adds {owner}, {target_title} and {base_resume} from the workspace's fact bank.
-import os
+# Generated from crew.spec.yaml by `crewkit spec generate`; edit the spec, then generate.
+# `employmentcrew <command>`: crewkit's installer, `sdlc`, `wake` and `console`, then this crew's commands
+# (crewkit.app). Arguments that name no command are the headless run.
 import sys
 from pathlib import Path
 
 from crewkit import app
 
 ROOT = Path(__file__).resolve().parents[2]
-INSTALLER = set(app.INSTALLER)
-COMMANDS = {name: f"employmentcrew.tools.{name}" for name in
-            ("scouts", "record", "tracker", "inbox", "upload", "workspace", "pangram", "ats_check", "build_resume", "usage", "flow", "outreach",
-             "facts", "mail")}
-COMMANDS["brief"] = "employmentcrew.brief"
-COMMANDS["render"] = "employmentcrew.render:main"  # the role briefs, agents and roles.json
-COMMANDS["sdlc"] = "employmentcrew.tools.sdlc"  # crewkit's `sdlc`; init also refreshes AGENTS.md's map
-COMMANDS["wake"] = "crewkit.wake"  # the Lead's wake cron runs `employmentcrew wake check --session <id>`
+INSTALLER = app.INSTALLER
+COMMANDS = {
+    "scouts": "employmentcrew.tools.scouts",
+    "record": "employmentcrew.tools.record",
+    "tracker": "employmentcrew.tools.tracker",
+    "inbox": "employmentcrew.tools.inbox",
+    "upload": "employmentcrew.tools.upload",
+    "workspace": "employmentcrew.tools.workspace",
+    "pangram": "employmentcrew.tools.pangram",
+    "ats_check": "employmentcrew.tools.ats_check",
+    "build_resume": "employmentcrew.tools.build_resume",
+    "usage": "employmentcrew.tools.usage",
+    "flow": "employmentcrew.tools.flow",
+    "outreach": "employmentcrew.tools.outreach",
+    "facts": "employmentcrew.tools.facts",
+    "mail": "employmentcrew.tools.mail",
+    "brief": "employmentcrew.brief",
+    "render": "employmentcrew.render:main",
+    "sdlc": "employmentcrew.tools.sdlc",
+    "wake": "crewkit.wake",
+    "path": "employmentcrew.main:path",
+}
 
 
-def kickoff(args: list, dry: bool = False) -> None:
-    try:
-        from crewkit.builder import describe
-        from crewkit.llm import backend
-
-        from employmentcrew.brief import owner_values
-        from employmentcrew.crew import EmploymentCrew
-    except ModuleNotFoundError as e:
-        if e.name and e.name.split(".")[0] in ("crewai", "crewai_tools"):
-            raise SystemExit(f"the CrewAI run needs the run extra: uv run --extra run --project {ROOT} run_crew ...")
-        raise
-    ec = EmploymentCrew()
-    if args[:1] == ["--dry-run"]:
-        dry, args = True, args[1:]
-    dry = dry or os.environ.get("CREW_DRY_RUN") == "1"
-    names = ec.config.inputs
-    if len(args) <= len(names):
-        raise SystemExit(f"usage: [--dry-run] {' '.join(f'<{n}>' for n in names)} <task> [<task> ...]")
-    inputs = dict(zip(names, args[: len(names)]))
-    inputs = {**owner_values(inputs["workspace"]), **inputs}
-    crew = ec.crew(args[len(names):], inputs)
-    if dry:
-        print(f"config {ec.config.config_dir.name}/, backend {backend(ec.config.key_file)}")
-        print(describe(crew))
-    else:
-        print(crew.kickoff(inputs=inputs))
+def path(argv=None) -> int:
+    """This crew's clone, for a skill to read its flows from."""
+    print(ROOT)
+    return 0
 
 
-def main() -> None:
-    """`employmentcrew <command>` through crewkit.app; a path, a flag or nothing is the headless CrewAI run."""
-    sys.exit(app.main("employmentcrew", ROOT, COMMANDS, default=kickoff))
+def headless(args: list, dry: bool = False):
+    """The headless run: employmentcrew.run:kickoff."""
+    from employmentcrew.run import kickoff
+
+    return kickoff(list(args), dry=dry)
 
 
 def run() -> None:
-    kickoff(sys.argv[1:])
+    headless(sys.argv[1:])
 
 
 def dry_run() -> None:
-    kickoff(sys.argv[1:], dry=True)
+    headless(sys.argv[1:], dry=True)
+
+
+def main(argv=None):
+    sys.exit(app.main("employmentcrew", ROOT, COMMANDS, argv, default=headless))
 
 
 if __name__ == "__main__":
-    run()
+    main()

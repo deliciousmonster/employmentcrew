@@ -20,7 +20,7 @@ capabilities:
     crewai:
       - class: FileWriterTool
   crew-tools:
-    summary: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, tracker, upload, pangram, outreach, flow), written out in full.
+    summary: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, mail, tracker, upload, pangram, outreach, flow), written out in full.
     roles: [scout, tailor, applicant, correspondent, alerts, profile_editor, reviewer, outreach, writer]
     claude_code:
       tools: [Bash]

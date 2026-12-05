@@ -26,7 +26,7 @@ You run as one copy and spawn no subagents; the guard denies it. If the work is 
 
 - `read-local`: Read the fact bank, the record, targets, a posting's folder and the crew's flows.
 - `write-local`: Write a posting's folder, the record's proposals, evidence, the journal and the log.
-- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, tracker, upload, pangram, outreach, flow), written out in full.
+- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, mail, tracker, upload, pangram, outreach, flow), written out in full.
 - `chrome-read`: Read pages in the owner's signed-in Chrome, one tab of the crew's own at a time.
 - `chrome-fill`: Type into a page's fields; every Submit or Save waits on the owner's approval.
 

@@ -36,6 +36,15 @@ writes only inside `<ws>`.
    - Whether their LinkedIn profile should be read into `profile/linkedin.md` now (**Profile
      sync** step 1 does the reading; it saves both `linkedin.md` and `linkedin.live.md`).
    Write each answer with `source: answer-<date>` the turn it is given.
+   - How the crew reads their mail. Ask which address job mail goes to (the bank's `person.email` as
+     the first option) and whether to connect it directly, which lets the inbox run without a Claude
+     Gmail connector on their account. If yes, the owner enters the app password themselves, in one of
+     two places the agent can't see: the console's **Connect email** form, or the macOS dialog that
+     `employmentcrew mail setup --ws <ws> --address <address>` opens when the agent runs it. Never ask
+     for the password, or for any password, in the conversation, and never type one anywhere. Setup
+     logs in once before it keeps anything; it writes only the address to `state/workspace.yaml`, and
+     the password goes to the Keychain, never to a file, so the workspace stays safe to commit or sync.
+     If they'd rather not, the Gmail connector stays the way in.
 4. **Write the voice and base documents.**
    - Base resume: `<ws>/resumes/base/<slug of target.title>.md`, in the plain-text format of
      `<crew>/tests/fixtures/workdir/resumes/base/field-cto.md`, built from the bank.

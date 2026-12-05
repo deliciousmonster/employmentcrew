@@ -18,6 +18,11 @@ inbox:
   # reported as an application the log is missing. Matched on the sender address, e.g. jobgether.com.
   ignore_senders: []
 
+# How the crew reads the owner's mail. Empty: through a Claude Gmail connector. `source: imap` with an
+# address: directly, with an app password the owner entered in the console's Connect email form (or the
+# dialog `employmentcrew mail setup` opens), kept in this Mac's Keychain. No password is ever written here.
+mail:
+
 # The owner's own voice directive, when they keep one (a skill or a style file, e.g.
 # ~/.claude/skills/<name>/SKILL.md): it governs the voice of everything written in their name and
 # wins on diction over the crew's knowledge/voice.md. `workspace.py resolve` prints it. Empty: none.

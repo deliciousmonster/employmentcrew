@@ -12,6 +12,9 @@ providers:
   search-questions:
     command: [sdlc, --ws, "{ws}", questions]
     watch: [interview]
+  mail-status:
+    command: [mail, --ws, "{ws}", status]
+    watch: [settings]
 
 views:
   - id: questions
@@ -38,6 +41,24 @@ actions:
     label: Rebuild the applications list
     mode: tool
     command: [tracker, --ws, "{ws}"]
+  - id: connect-mail
+    label: Connect email
+    mode: tool
+    command: [mail, --ws, "{ws}", setup, --stdin]
+    status: mail-status
+    undo:
+      label: Disconnect email
+      command: [mail, --ws, "{ws}", disconnect]
+    fields:
+      - id: address
+        label: Your email address
+        hint: The Gmail address job mail goes to.
+      - id: password
+        label: App password
+        kind: secret
+        hint: >-
+          Make one in your Google account under Security, then App passwords (2-Step Verification must be on).
+          It goes to this Mac's Keychain and nowhere else; the crew never sees it.
 
 config:
   - id: targets

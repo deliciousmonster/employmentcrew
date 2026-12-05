@@ -29,7 +29,7 @@ Split only when the work divides into pieces of about the same size, so the copi
 
 - `read-local`: Read the fact bank, the record, targets, a posting's folder and the crew's flows.
 - `write-local`: Write a posting's folder, the record's proposals, evidence, the journal and the log.
-- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, tracker, upload, pangram, outreach, flow), written out in full.
+- `crew-tools`: Run the crew's tools as `employmentcrew <tool> ...` (scouts, record, facts, mail, tracker, upload, pangram, outreach, flow), written out in full.
 - `resume`: Build a resume PDF and run the ATS and fact-bank check on it.
 
 Your tools: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`. The guard denies any other MCP tool, and any tool a capability you lack binds.

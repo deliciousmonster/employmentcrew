@@ -53,14 +53,22 @@ A workspace in the older `agents/employ/` layout is moved into this one by
 An owner who doesn't use a terminal works from a web page on their own machine:
 
 ```sh
-employmentcrew console --ws <their folder> --open
+employmentcrew console --ws <their folder> --name <their name> --open
 ```
+
+One console on port 3000 serves every workspace added this way, with a switcher in the header, so two searches on
+one Mac share a page; `crewkit console` serves the list alone.
 
 It lists the questions the crew has left for them, one form each (what it still wants to know about their
 career, kept in the fact bank's `questions:`, and questions about the search itself), with where the search
 stands, their applications, and their search targets and company boards. Each answer is saved in their own
 words at once; the crew's next run turns it into facts. It serves 127.0.0.1 only; crewkit's `docs/console.md`
 has the design, and `src/employmentcrew/config/ui.yaml` what this crew shows.
+
+**Connect email** in the console lets the crew read the owner's job mail over IMAP instead of through a Claude
+Gmail connector. They enter their address and a Gmail app password in the page; the password goes to the Mac's
+Keychain and nowhere else, so neither the agent nor any file in the workspace ever holds it. `employmentcrew mail`
+reads read-only (`pull`, `check`, `search`, `test`); archiving and drafts still need the connector.
 
 ## Layout
 

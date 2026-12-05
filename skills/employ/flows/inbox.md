@@ -10,6 +10,14 @@ The Correspondent's flow: keep `log.json` true to the owner's mail. Brief:
 `unlabel_message` removes `INBOX` only, to archive (step 5). Never `send_message`, `reply`,
 `forward`, another label, spam or trash tool.
 
+0. **Mail over IMAP.** When `state/workspace.yaml` has `mail: source: imap`, read the mail with the
+   crew's own tool instead of the connector: `employmentcrew mail pull --ws <ws> > <file>` runs step 2's
+   searches itself (same `--since` and `--all`) and writes one message per line, and step 3 files
+   that file as it stands. It is read-only: archiving (step 5) and drafts (step 7) still go through
+   the connector when one is on, and are left for the owner when none is. `employmentcrew mail check
+   --ws <ws>` shows what a run would file without writing anything. A login failure means the app
+   password was revoked or changed: ask the owner to use **Connect email** in the console again;
+   never ask for the password.
 1. **Check the account.** The connector must be signed in to the bank's `person.email`; the
    `toRecipients` of the first thread say which account it is. If it is another account, stop and
    ask the owner to reconnect Gmail; mail for the owner may also land in a retired address the

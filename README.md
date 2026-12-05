@@ -57,11 +57,18 @@ and `resumes/base/<slug>.md` from the record) and, for every other file, the flo
 copied, and passes when every file has a rule and the second rebuild changes nothing. `workspace rebuild <folder>
 <new folder>` writes the rebuilt copy, and `workspace apply <folder>` refreshes the derived files in place.
 
-Onboarding's settings are an interview, `interviews/onboard.yaml`: the name, the email resumes carry, location, work
-authorization, the target title, the titles to look for and skip, where the work may be, the lowest fit score and how
-mail is read. Its answers live in the folder's `state/onboard.yaml`; `workspace onboard <folder>` writes them into the
-bank, `targets.yaml` and `workspace.yaml`, comments kept, and `workspace extract <folder>` reads them back out of any
-folder.
+Onboarding is an interview, `interviews/onboard.yaml`: the resume to start from, its text, the fact bank drafted
+from that text (by the agent relaying the interview, or a model in a terminal) and checked by `employmentcrew facts
+check`'s rules before the owner confirms it, then the name, the email resumes carry, location, work authorization, the
+target title, the titles to look for and skip, where the work may be, the lowest fit score and how mail is read. The
+answers live in the folder's `state/onboard.yaml`, their provenance and each draft beside it, so the same resume and
+the same answers onboard a folder to the same bytes. `workspace onboard <folder>` writes them into the bank,
+`targets.yaml` and `workspace.yaml`, comments kept, and `workspace extract <folder>` reads them back out of any folder.
+`workspace upgrade <folder>` brings a folder an older release built up to this one.
+
+`flow`, `upload`, `usage`, the questions under `facts` and the account and mailbox under `mail` are crewkit's
+(crewkit.flow, crewkit.upload, crewkit.usage, crewkit.questions, crewkit.mail), configured by `crew.spec.yaml`;
+`src/employmentcrew/tools/` holds the job search's own code.
 
 ## The console
 

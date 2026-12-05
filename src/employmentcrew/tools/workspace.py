@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Find, start or migrate the folder a run of /employ works in.
+"""The job search's side of a workspace: its paths, the fields `resolve` adds, and the move from the old layout.
 
-Usage: uv run --project <crew> python <crew>/src/employmentcrew/tools/workspace.py resolve|init|migrate [<path>] [--apply]
+Usage: employmentcrew workspace resolve|init|files|verify|rebuild|apply|upgrade|interview|onboard|extract [<path>]
+       employmentcrew workspace migrate [<path>] [--apply]
 
-The workspace is a folder given to one owner's job search: <path>, or the current directory
-without one (a file, or any folder inside a workspace, means the workspace that holds it).
-Everything the crew reads and writes for that owner lives in it, in the layout config/layout.yaml
-declares, with AGENTS.md at its root mapping each folder. The crew repository holds none of it.
+The workspace is a folder given to one owner's job search: <path>, or the current directory without one (a file, or
+any folder inside a workspace, means the workspace that holds it). Everything the crew reads and writes for that
+owner lives in it, in the layout config/layout.yaml declares, with AGENTS.md at its root mapping each folder. The
+crew repository holds none of it.
 
-resolve prints JSON: workdir and ws (both the workspace root), exists (it has a fact bank), legacy
-(it is still in the older agents/employ/ layout), owner, file_prefix, target_title, base_resume,
-vcs (workspace.yaml's kind, commit and push), voice_directive (workspace.yaml's path to the owner's
-own voice directive, or None), and resumes (resume-like files at its top, for
-onboarding). init copies templates/workspace/ in without overwriting anything (and, into a folder with
-no fact bank yet, crewkit's SDLC deliverables), renders the map into AGENTS.md, then prints the same. migrate prints the moves that bring an agents/employ/ workspace
-(and the dated application folders beside it) into the layout; with --apply it makes them, rewrites
-the log's folder and pdf paths, and writes the moves to archive/migration-<date>.json so they can be
-undone.
+Every command but `migrate` is crewkit.rebuild's over that layout. resolve prints JSON: workdir and ws (both the
+workspace root), exists (it has a fact bank), the crew's release and the one that last built it, owner, target_title,
+vcs and voice_directive, and from describe_extra here: legacy (still in the older agents/employ/ layout),
+file_prefix, base_resume and resumes (resume-like files at its top, for onboarding). init copies templates/workspace/
+in without overwriting anything (and, into a folder with no fact bank yet, crewkit's SDLC deliverables), refreshes
+the derived files, then prints the same. migrate prints the moves that bring an agents/employ/ workspace (and the
+dated application folders beside it) into the layout; with --apply it makes them, rewrites the log's folder and pdf
+paths, and writes the moves to archive/migration-<date>.json so they can be undone.
 """
 import json
 import re
@@ -81,25 +81,28 @@ def root_of(path=None) -> Path:
     return p
 
 
-def describe(ws: Path) -> dict:
+def resumes(ws: Path) -> list[str]:
+    """The resume-like files at the top of a workspace, for onboarding."""
+    return sorted(p.name for p in Path(ws).iterdir() if p.is_file() and p.suffix.lower() in RESUME_TYPES
+                  and not p.name.startswith(".") and p.name not in NOT_RESUMES)
+
+
+def describe_extra(ws: Path, info: dict) -> dict:
+    """What `workspace resolve` adds to crewkit's fields (layout `workspace.describe`): the file prefix and the base
+    resume the owner's name and target title make, the resumes at the top, and whether it is still in the old
+    agents/employ/ layout."""
     ws = Path(ws)
-    facts = ws / FACTS
-    legacy = (ws / LEGACY / "facts.yaml").is_file()
-    info = {"workdir": str(ws), "ws": str(ws), "exists": facts.exists(), "legacy": legacy and not facts.exists(),
-            "owner": None, "file_prefix": None, "target_title": None, "base_resume": None,
-            "resumes": sorted(p.name for p in ws.iterdir()
-                              if p.is_file() and p.suffix.lower() in RESUME_TYPES and not p.name.startswith(".")
-                              and p.name not in NOT_RESUMES)}
-    info["vcs"] = workspace.policy(ws, ws / SETTINGS.parent)
-    info["voice_directive"] = voice_directive(ws)
-    if facts.exists():
-        bank = workspace.read_yaml(facts)
-        name = (bank.get("person") or {}).get("name")
-        title = (bank.get("target") or {}).get("title")
-        info.update(owner=name, target_title=title,
-                    file_prefix=name.replace(" ", "_") if name else None,
-                    base_resume=str(ws / BASE / f"{slug(title)}.md") if title else None)
-    return info
+    name, title = info.get("owner"), info.get("target_title")
+    return {"legacy": (ws / LEGACY / "facts.yaml").is_file() and not (ws / FACTS).is_file(),
+            "file_prefix": name.replace(" ", "_") if name else None,
+            "base_resume": str(ws / BASE / f"{slug(title)}.md") if title else None,
+            "resumes": resumes(ws), "voice_directive": voice_directive(ws)}
+
+
+def describe(ws: Path) -> dict:
+    """`workspace resolve`'s JSON: crewkit.rebuild's description over the layout, with describe_extra's fields."""
+    from crewkit import rebuild
+    return rebuild.describe(Path(ws), spec())
 
 
 def limit_terms(bank: dict) -> dict:
@@ -117,12 +120,10 @@ def voice_directive(ws: Path) -> str | None:
 
 
 def init(ws: Path) -> dict:
-    """A new folder gets the template and the SDLC deliverables; an existing one only what the template adds and
-    its map, since its deliverables come from `employmentcrew sdlc init`."""
-    workspace.init(ws, ws, TEMPLATE, sdlc=not (ws / FACTS).is_file())
+    """crewkit.rebuild's init: the template and, in a folder with no bank yet, the SDLC deliverables, then the
+    derived files a rebuild makes (the map, the status table, the base resumes, state/build.yaml)."""
     from crewkit import rebuild
-    rebuild.apply(ws, spec())  # the map, the status table, the base resumes and state/build.yaml, as a rebuild makes them
-    return describe(ws)
+    return rebuild.init(Path(ws), spec())
 
 
 # migrate: agents/employ/<name> -> its place in the layout; anything not named goes to archive/.
@@ -261,8 +262,8 @@ def migrate(ws: Path, apply: bool = False) -> dict:
 
 
 def spec():
-    from crewkit.rebuild import Spec
-    return Spec(LAYOUT_FILE, TEMPLATE, "employmentcrew")
+    from crewkit import rebuild
+    return rebuild.crew_spec(ROOT, "employmentcrew")
 
 
 if __name__ == "__main__":
@@ -271,10 +272,14 @@ if __name__ == "__main__":
         from crewkit import rebuild
         raise SystemExit(rebuild.main(sys.argv[1:], spec(), root_of))
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if not args or args[0] not in ("resolve", "init", "migrate"):
+    if not args or args[0] != "migrate":
         raise SystemExit(__doc__)
-    wd = root_of(args[1] if len(args) > 1 else None)
-    if args[0] == "migrate":
-        print(json.dumps(migrate(wd, "--apply" in sys.argv), indent=1, ensure_ascii=False))
-    else:
-        print(json.dumps(init(wd) if args[0] == "init" else describe(wd), indent=2))
+    print(json.dumps(migrate(root_of(args[1] if len(args) > 1 else None), "--apply" in sys.argv), indent=1,
+                     ensure_ascii=False))
+
+
+def needs_bank(ctx) -> bool:
+    """The onboarding interview's resume questions ask only in a workspace whose bank holds no roles yet: an existing
+    bank is the owner's, and a resume folds into it through **Record**, never by redrafting."""
+    bank = workspace.read_yaml(ctx.folder.parent / FACTS) or {}
+    return not bank.get("roles")

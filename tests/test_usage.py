@@ -3,7 +3,27 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from employmentcrew.tools import usage
+import yaml
+
+from crewkit import flow
+from crewkit import usage as ck
+
+ROOT = Path(__file__).resolve().parents[1]
+BUDGETS = yaml.safe_load((ROOT / "crew.spec.yaml").read_text())["usage"]["budgets"]
+
+
+class usage:  # the report `employmentcrew usage` prints: crewkit.usage with the spec's command and budgets
+    project_dir = staticmethod(ck.project_dir)
+    text = staticmethod(ck.text)
+    line = staticmethod(ck.line)
+
+    @staticmethod
+    def report(s, turn="last", top=5):
+        return ck.report(s, turn, top, command="/employ", budgets=BUDGETS)
+
+    @staticmethod
+    def main(argv):
+        return ck.crew_main(argv, root=ROOT, prog="employmentcrew")
 
 
 def call(ctx, tool=None, tid="t1"):
@@ -86,17 +106,16 @@ class Session(unittest.TestCase):
 
 class Flow(unittest.TestCase):
     def test_head_lists_sections_and_a_section_prints_alone(self):
-        from employmentcrew.tools import flow
-        head = flow.show("scout", [])
+        head = flow.show(ROOT, "scout", [])
         self.assertIn("**Reads:**", head)
         self.assertIn("- Quiet check (", head)
         self.assertIn("- Steps (", head)
         self.assertNotIn("## Bot checks", head)
-        one = flow.show("scout", ["bot checks"])
+        one = flow.show(ROOT, "scout", ["bot checks"])
         self.assertTrue(one.startswith("## Bot checks"))
         self.assertLess(len(one), len(head) + 20_000)
         with self.assertRaises(SystemExit):
-            flow.show("scout", ["no such section"])
+            flow.show(ROOT, "scout", ["no such section"])
 
 
 class Due(unittest.TestCase):

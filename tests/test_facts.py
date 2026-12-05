@@ -120,5 +120,37 @@ class Questions(unittest.TestCase):
         self.assertEqual(yaml.safe_load(self.bank())["questions"][0]["answer"], "About 40.")
 
 
+
+class Check(unittest.TestCase):
+    def test_the_banks_shape_is_checked_and_each_problem_named(self):
+        good = yaml.safe_load(BANK)
+        self.assertEqual(facts.check(good), [])
+        bad = yaml.safe_load(BANK)
+        bad["person"]["name"] = ""
+        bad["roles"][1]["id"] = "acme"
+        bad["roles"][0]["facts"].append({"id": "acme-revenue", "text": "", "source": "a guess"})
+        self.assertEqual(facts.check(bad), [
+            "person.name: the owner's name is needed",
+            "roles.acme.facts.acme-revenue: the id acme-revenue is used twice",
+            "roles.acme.facts.acme-revenue: text",
+            "roles.acme.facts.acme-revenue: source, where the fact came from (resume-<file>, answer-<date>, linkedin-<date>)",
+            "roles.acme: the id acme is used twice"])
+        self.assertEqual(facts.check([]), ["the bank is a mapping: person, roles, education, skills, ..."])
+
+    def test_the_cli_checks_a_workspace_bank(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as d:
+            ws = Path(d)
+            (ws / "facts").mkdir()
+            (ws / "facts" / "facts.yaml").write_text(BANK)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(facts.main(["check", "--ws", str(ws)]), 0)
+            (ws / "facts" / "facts.yaml").write_text(BANK.replace("source: linkedin-2026-12", "source: hearsay"))
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(facts.main(["check", "--ws", str(ws)]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

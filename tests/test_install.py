@@ -96,7 +96,7 @@ class CleanClone(unittest.TestCase):
 class Helpers(unittest.TestCase):
     def test_upload_stages_in_the_cache_outside_the_crew(self):
         sys.path.insert(0, str(ROOT / "src"))
-        from employmentcrew.tools import upload
+        from crewkit import upload
 
         with tempfile.TemporaryDirectory() as tmp:
             os.environ_backup = dict(os.environ)
@@ -104,14 +104,14 @@ class Helpers(unittest.TestCase):
                 os.environ["HOME"], os.environ["XDG_CACHE_HOME"] = tmp, tmp + "/xdg"
                 src = Path(tmp) / "r.pdf"
                 src.write_bytes(b"%PDF")
-                out = upload.stage(str(src), "2026-10-16 Acme - Field CTO")
+                out = upload.stage("employmentcrew", str(src), "2026-10-16 Acme - Field CTO")
                 self.assertTrue(out.is_file())
                 self.assertNotIn(str(ROOT), str(out))
                 self.assertEqual(out.parent.parent.name, "upload")
-                upload.clear("2026-10-16 Acme - Field CTO")
+                upload.clear("employmentcrew", "2026-10-16 Acme - Field CTO")
                 self.assertFalse(out.parent.exists())
                 with self.assertRaises(SystemExit):
-                    upload.stage(str(src), "../x")
+                    upload.stage("employmentcrew", str(src), "../x")
             finally:
                 os.environ.clear()
                 os.environ.update(os.environ_backup)

@@ -12,22 +12,29 @@ cli:
     record: employmentcrew.tools.record
     tracker: employmentcrew.tools.tracker
     inbox: employmentcrew.tools.inbox
-    upload: employmentcrew.tools.upload
+    upload: crewkit.upload                  # crewkit's: stage a file outside synced folders
     workspace: employmentcrew.tools.workspace
     pangram: employmentcrew.tools.pangram
     ats_check: employmentcrew.tools.ats_check
     build_resume: employmentcrew.tools.build_resume
-    usage: employmentcrew.tools.usage
-    flow: employmentcrew.tools.flow
+    usage: crewkit.usage                    # crewkit's, with the command and budgets in `usage:` below
+    flow: crewkit.flow                      # crewkit's: a flow's sections, or rules.md whole
     outreach: employmentcrew.tools.outreach
-    facts: employmentcrew.tools.facts
-    mail: employmentcrew.tools.mail
+    facts: employmentcrew.tools.facts       # crewkit.questions over the bank, and `facts check`
+    mail: employmentcrew.tools.mail         # crewkit.mail, plus `pull` and `check` over the inbox matcher
     brief: employmentcrew.brief
     render: employmentcrew.render:main      # the role briefs, agents and roles.json
     sdlc: employmentcrew.tools.sdlc         # crewkit's `sdlc`; init also refreshes AGENTS.md's map
     wake: crewkit.wake                      # the Lead's wake cron runs `employmentcrew wake check --session <id>`
   run: employmentcrew.run:kickoff
   default: true
+# `employmentcrew usage` (crewkit.usage): the cycle a /employ prompt starts, and the peak context each role's run
+# should stay under when it finds nothing new; the Lead's is what one turn may add (2026-11-04: a quiet inbox leg of
+# 3 threads took 99,558 tokens).
+usage:
+  command: /employ
+  budgets: {lead: 40000, employ-correspondent: 60000, employ-alerts: 60000, employ-scout: 60000, employ-tailor: 90000,
+            employ-applicant: 90000, employ-profile-editor: 90000, employ-reviewer: 60000}
 # Its briefs have a shape of their own (src/employmentcrew/render.py), so `render` is one of its commands.
 render: command
 # After crewkit's guard: the alerts reader archives only the alert mail `scouts filter` read, and no resume PDF is
@@ -821,6 +828,15 @@ config:
       answers: state/onboard.yaml
       writes:
         facts/facts.yaml:
+          # the bank the interview drafted from the resume and the owner confirmed, then what they said themselves
+          person.phone: bank.person.phone
+          person.linkedin: bank.person.linkedin
+          person.languages: bank.person.languages
+          person.years_experience: bank.person.years_experience
+          education: bank.education
+          publications: bank.publications
+          roles: bank.roles
+          skills: bank.skills
           person.name: owner.name
           person.email: owner.email
           person.location: owner.location
@@ -836,6 +852,27 @@ config:
         state/workspace.yaml:
           mail.source: mail.source
           mail.address: mail.address
+
+    # crewkit.rebuild: a folder is a started workspace once it holds a fact bank; `workspace resolve` reads these
+    # fields and adds the job search's own (file_prefix, base_resume, the resumes at the top, legacy).
+    workspace:
+      marker: facts
+      resolve:
+        owner: facts:person.name
+        target_title: facts:target.title
+        voice_directive: settings:voice_directive
+      describe: employmentcrew.tools.workspace:describe_extra
+
+    # crewkit.questions (`employmentcrew facts ask|answer|file|withdraw`): what the crew still wants to know, in the
+    # bank beside the facts each answer would fill; filed questions move to interviews/<date>.md.
+    questions:
+      store: facts
+      archive: interviews
+      places: {person: About you, education: Education, target: What you're looking for,
+               positioning: How you describe yourself, skills: Skills, publications: Publications,
+               form_answers: Application forms}
+      fields: [person]
+      items: {list: roles, label: company, facts: facts}
 
     # The layout before 2026-10-27: everything in agents/employ/, the sent PDFs in dated folders at the
     # root, the base PDFs in Base/, the tracker in agents/status.md. `migrate` names each old entry here.

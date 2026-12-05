@@ -120,6 +120,15 @@ onboard:
   answers: state/onboard.yaml
   writes:
     facts/facts.yaml:
+      # the bank the interview drafted from the resume and the owner confirmed, then what they said themselves
+      person.phone: bank.person.phone
+      person.linkedin: bank.person.linkedin
+      person.languages: bank.person.languages
+      person.years_experience: bank.person.years_experience
+      education: bank.education
+      publications: bank.publications
+      roles: bank.roles
+      skills: bank.skills
       person.name: owner.name
       person.email: owner.email
       person.location: owner.location
@@ -135,6 +144,27 @@ onboard:
     state/workspace.yaml:
       mail.source: mail.source
       mail.address: mail.address
+
+# crewkit.rebuild: a folder is a started workspace once it holds a fact bank; `workspace resolve` reads these
+# fields and adds the job search's own (file_prefix, base_resume, the resumes at the top, legacy).
+workspace:
+  marker: facts
+  resolve:
+    owner: facts:person.name
+    target_title: facts:target.title
+    voice_directive: settings:voice_directive
+  describe: employmentcrew.tools.workspace:describe_extra
+
+# crewkit.questions (`employmentcrew facts ask|answer|file|withdraw`): what the crew still wants to know, in the
+# bank beside the facts each answer would fill; filed questions move to interviews/<date>.md.
+questions:
+  store: facts
+  archive: interviews
+  places: {person: About you, education: Education, target: What you're looking for,
+           positioning: How you describe yourself, skills: Skills, publications: Publications,
+           form_answers: Application forms}
+  fields: [person]
+  items: {list: roles, label: company, facts: facts}
 
 # The layout before 2026-10-27: everything in agents/employ/, the sent PDFs in dated folders at the
 # root, the base PDFs in Base/, the tracker in agents/status.md. `migrate` names each old entry here.

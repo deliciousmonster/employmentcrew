@@ -1,27 +1,58 @@
-# Onboard's survey (skills/employ/flows/onboard.md step 3) as data: what only the owner can say, asked after the bank
-# is drafted from the resume, so each default is what the resume already says. Its output is the workspace's
-# state/onboard.yaml; `employmentcrew workspace onboard <ws>` writes each answer into the bank, targets.yaml and
-# workspace.yaml through config/layout.yaml's `onboard.writes`, and `workspace extract <ws>` reads them back out.
-# The Lead relays it with `employmentcrew workspace interview <ws> next|answer`.
+# Onboard (skills/employ/flows/onboard.md) as data. It starts from the resume in the folder: the owner picks it, its
+# text is read, and a model drafts the fact bank from that text alone (prompts/bank.md), which `employmentcrew facts
+# check`'s rules must pass and the owner confirms before anything is written. Then it asks what only the owner can
+# say, each default what the drafted bank (or an existing bank) already says. Its output is the workspace's
+# state/onboard.yaml, with each answer's provenance in state/onboard.answers.yaml and each model reply in
+# state/onboard.replies.yaml, so the same resume and the same recorded answers onboard to the same bytes.
+# `employmentcrew workspace onboard <ws>` writes the answers into the bank, targets.yaml and workspace.yaml through
+# config/layout.yaml's `onboard.writes`, and `workspace extract <ws>` reads them back. The Lead relays it with
+# `employmentcrew workspace interview <ws> next|answer`.
 interview: onboard
 questions:
+  - id: resume
+    fills: resume.file
+    type: choice
+    other: true
+    ask: Which resume should the crew start from?
+    why: The fact bank is drafted from it, and nothing else.
+    options: {fn: files_at, args: {types: [.pdf, .docx, .md, .txt], exclude: &not-resumes [AGENTS.md, CLAUDE.md, README.md, brief.md, interview.md, requirements.md, development.md]}}
+    default: {fn: newest_at, args: {types: [.pdf, .docx, .md, .txt], exclude: *not-resumes}}
+    when: {fn: employmentcrew.tools.workspace:needs_bank}
+
+  - id: resume_text
+    fills: resume.text
+    needs: [resume]
+    when: {set: resume.file}
+    answer: {fn: text_of, args: {field: resume.file}}
+
+  - id: bank
+    fills: bank
+    type: yaml
+    needs: [resume_text]
+    when: {set: resume.text}
+    ask: The fact bank drafted from the resume. Is it right?
+    why: Every resume, letter and form answer is built from the bank and nothing else.
+    answer: {infer: deep, prompt: prompts/bank.md}
+    check: {fn: "employmentcrew.tools.facts:bank_check"}
+    confirm: true
+
   - id: name
     fills: owner.name
     ask: The owner's name, as their resume gives it?
     why: It heads every resume and letter, and names the PDFs.
-    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.name}}
+    default: {fn: answer_or_file, args: {answer: bank.person.name, path: ../facts/facts.yaml, field: person.name}}
 
   - id: email
     fills: owner.email
     ask: The email address resumes and forms carry?
     why: Employers reply to it; it need not be the mailbox the crew reads.
-    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.email}}
+    default: {fn: answer_or_file, args: {answer: bank.person.email, path: ../facts/facts.yaml, field: person.email}}
 
   - id: location
     fills: owner.location
     ask: Where do they live (City, ST)?
     why: Forms ask it, and the scout flags on-site roles elsewhere.
-    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.location}}
+    default: {fn: answer_or_file, args: {answer: bank.person.location, path: ../facts/facts.yaml, field: person.location}}
 
   - id: authorized
     fills: work.authorized
@@ -40,7 +71,7 @@ questions:
     fills: target.title
     ask: The title their resumes should default to?
     why: It names the first base resume, and the scout's titles start from it.
-    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: target.title}}
+    default: {fn: answer_or_file, args: {answer: bank.target.title, path: ../facts/facts.yaml, field: target.title}}
 
   - id: titles
     fills: search.titles

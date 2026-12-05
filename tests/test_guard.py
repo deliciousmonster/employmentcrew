@@ -245,7 +245,7 @@ class LeadSkill(unittest.TestCase):
     started at 71k after /clear, partly from a 334-line SKILL.md loaded on every /employ)."""
 
     def test_skill_is_slim_says_when_to_read_the_rules_and_the_rules_print_whole(self):
-        from employmentcrew.tools import flow
+        from crewkit import flow
         skill = (render.ROOT / "skills/employ/SKILL.md").read_text()
         rules = (render.ROOT / "skills/employ/rules.md").read_text()
         self.assertLess(len(skill), 14000)
@@ -255,7 +255,7 @@ class LeadSkill(unittest.TestCase):
         self.assertNotIn("## Rules that hold in every flow", skill)
         for heading in ("## Rules that hold in every flow", "## Working with role subagents", "## Scheduling"):
             self.assertIn(heading, rules)
-        self.assertEqual(flow.show("rules", []), rules)
+        self.assertEqual(flow.show(render.ROOT, "rules", []), rules)
 
 
 class Commands(unittest.TestCase):

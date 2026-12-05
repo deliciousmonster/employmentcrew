@@ -77,3 +77,92 @@ class Rebuild(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+RESUME = """PAT EXAMPLE
+Staff Engineer | Springfield, IL | pat@example.com
+
+Acme Data, Staff Engineer, 2020-01 to present
+- Grew the platform team from 3 to 12 engineers.
+"""
+BANK = """person: {name: Pat Example, location: "Springfield, IL", email: pat@example.com}
+target: {title: Staff Engineer}
+roles:
+  - id: acme
+    company: Acme Data
+    start: 2020-01
+    end: present
+    titles: [{title: Staff Engineer, start: 2020-01, end: present}]
+    facts:
+      - {id: acme-team, text: Grew the platform team from 3 to 12 engineers., source: resume-resume.md, keywords: [hiring]}
+education: []
+publications: []
+skills: {Leadership: [hiring]}
+"""
+
+
+class Onboarding(unittest.TestCase):
+    """Onboard as an interview: the bank drafted from the resume (here by the relaying agent), checked, confirmed and
+    written; then the same resume and the same recorded answers onboard a second folder to the same bytes."""
+
+    def run_ws(self, *argv):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = rebuild.main(list(argv), self.spec, workspace.root_of)
+        return code, out.getvalue()
+
+    def step(self, ws, *argv):
+        code, out = self.run_ws("interview", str(ws), *argv)
+        self.assertIn(code, (0, 1), out)
+        return json.loads(out)
+
+    def setUp(self):
+        self.spec = workspace.spec()
+        self.base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+
+    def start(self, name):
+        ws = self.base / name
+        ws.mkdir()
+        (ws / "resume.md").write_text(RESUME)
+        workspace.init(ws)
+        return ws
+
+    def test_a_resume_onboards_through_the_interview_and_replays_to_the_same_bytes(self):
+        ws = self.start("one")
+        q = self.step(ws, "next")
+        self.assertEqual((q["id"], q["default"]), ("resume", "resume.md"))
+        q = self.step(ws, "answer", "resume")  # the default; its text is read, then the bank is drafted
+        self.assertEqual((q["id"], q["kind"], q["model"]), ("bank", "draft", "deep"))
+        self.assertIn("Grew the platform team from 3 to 12 engineers.", q["prompt"])
+        self.assertEqual(self.step(ws, "answer", "bank", "person: {}\nroles: []")["errors"], ["person.name: the owner's name is needed"])
+        q = self.step(ws, "answer", "bank", BANK)
+        self.assertEqual((q["id"], q["kind"]), ("bank", "confirm"))
+        q = self.step(ws, "answer", "bank", "--accept")
+        self.assertEqual((q["id"], q["default"]), ("name", "Pat Example"))
+        while not q.get("done"):
+            self.assertIn("id", q, q)
+            given = [] if "default" in q else ["no"] if q["type"] == "bool" else \
+                [q["options"][0]["value"]] if q.get("options") else ["x"]
+            q = self.step(ws, "answer", q["id"], *given)
+        self.assertEqual(self.run_ws("onboard", str(ws))[0], 0)
+        bank = yaml.safe_load((ws / "facts/facts.yaml").read_text())
+        self.assertEqual(bank["roles"][0]["facts"][0]["id"], "acme-team")
+        self.assertEqual((bank["person"]["name"], bank["target"]["title"]), ("Pat Example", "Staff Engineer"))
+        self.assertIn("# The fact bank.", (ws / "facts/facts.yaml").read_text())  # the template's comments stay
+        self.assertEqual(self.run_ws("verify", str(ws))[0], 0)
+
+        two = self.start("two")  # the same resume, the same recorded answers and replies: nobody is asked anything
+        for f in ("state/onboard.yaml", "state/onboard.answers.yaml", "state/onboard.replies.yaml"):
+            (two / f).write_text((ws / f).read_text())
+        self.assertTrue(self.step(two, "next").get("done"))
+        self.run_ws("onboard", str(two))
+        self.assertEqual(rebuild.digest(two), rebuild.digest(ws))
+
+        three = self.start("three")  # only the model's reply on record: the draft replays, the owner still confirms it
+        (three / "state/onboard.replies.yaml").write_text((ws / "state/onboard.replies.yaml").read_text())
+        self.step(three, "answer", "resume")
+        q = self.step(three, "next")
+        self.assertEqual((q["id"], q["kind"]), ("bank", "confirm"))
+        self.assertEqual(q["draft"]["roles"][0]["id"], "acme")

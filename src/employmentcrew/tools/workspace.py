@@ -120,7 +120,8 @@ def init(ws: Path) -> dict:
     """A new folder gets the template and the SDLC deliverables; an existing one only what the template adds and
     its map, since its deliverables come from `employmentcrew sdlc init`."""
     workspace.init(ws, ws, TEMPLATE, sdlc=not (ws / FACTS).is_file())
-    write_map(ws)
+    from crewkit import rebuild
+    rebuild.apply(ws, spec())  # the map, the status table, the base resumes and state/build.yaml, as a rebuild makes them
     return describe(ws)
 
 
@@ -259,7 +260,16 @@ def migrate(ws: Path, apply: bool = False) -> dict:
     return {"moved": len(moves), "folders": len(renames), "manifest": str(manifest), "template_files": written}
 
 
+def spec():
+    from crewkit.rebuild import Spec
+    return Spec(LAYOUT_FILE, TEMPLATE, "employmentcrew")
+
+
 if __name__ == "__main__":
+    from crewkit.rebuild import COMMANDS
+    if sys.argv[1:2] and sys.argv[1] in COMMANDS:
+        from crewkit import rebuild
+        raise SystemExit(rebuild.main(sys.argv[1:], spec(), root_of))
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args or args[0] not in ("resolve", "init", "migrate"):
         raise SystemExit(__doc__)

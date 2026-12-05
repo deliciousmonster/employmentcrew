@@ -1,0 +1,85 @@
+# Onboard's survey (skills/employ/flows/onboard.md step 3) as data: what only the owner can say, asked after the bank
+# is drafted from the resume, so each default is what the resume already says. Its output is the workspace's
+# state/onboard.yaml; `employmentcrew workspace onboard <ws>` writes each answer into the bank, targets.yaml and
+# workspace.yaml through config/layout.yaml's `onboard.writes`, and `workspace extract <ws>` reads them back out.
+# The Lead relays it with `employmentcrew workspace interview <ws> next|answer`.
+interview: onboard
+questions:
+  - id: name
+    fills: owner.name
+    ask: The owner's name, as their resume gives it?
+    why: It heads every resume and letter, and names the PDFs.
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.name}}
+
+  - id: email
+    fills: owner.email
+    ask: The email address resumes and forms carry?
+    why: Employers reply to it; it need not be the mailbox the crew reads.
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.email}}
+
+  - id: location
+    fills: owner.location
+    ask: Where do they live (City, ST)?
+    why: Forms ask it, and the scout flags on-site roles elsewhere.
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.location}}
+
+  - id: authorized
+    fills: work.authorized
+    type: bool
+    ask: Are they authorized to work in the US?
+    why: Every application form asks; only the owner can answer it.
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.us_work_authorized}}
+
+  - id: sponsorship
+    fills: work.sponsorship
+    type: bool
+    ask: Will they need visa sponsorship?
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.needs_sponsorship_us}}
+
+  - id: title
+    fills: target.title
+    ask: The title their resumes should default to?
+    why: It names the first base resume, and the scout's titles start from it.
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: target.title}}
+
+  - id: titles
+    fills: search.titles
+    type: list
+    needs: [title]
+    ask: Which titles should the scout look for? A listing passes only if its title matches one.
+    default: {fn: from_file, args: {path: ../state/targets.yaml, field: title_include}}
+
+  - id: skip
+    fills: search.skip
+    type: list
+    ask: Which titles should it never show?
+    default: {fn: from_file, args: {path: ../state/targets.yaml, field: title_exclude}}
+
+  - id: places
+    fills: search.places
+    type: list
+    ask: Where may the work be? (remote-us, hybrid-<city>, onsite-<city>)
+    default: {fn: from_file, args: {path: ../state/targets.yaml, field: location.accept}}
+
+  - id: min_fit
+    fills: search.min_fit
+    type: number
+    ask: The lowest fit score (0-100) a listing may have and still be shown?
+    default: {fn: from_file, args: {path: ../state/targets.yaml, field: min_fit_score}}
+
+  - id: mail
+    fills: mail.source
+    type: choice
+    ask: How should the crew read their job mail?
+    why: Directly over IMAP, the inbox runs without a Claude Gmail connector on their account.
+    options:
+      - {value: connector, label: Gmail connector, description: "Through a Claude Gmail connector in the session (the default)."}
+      - {value: imap, label: Directly (IMAP), description: "The owner enters an app password in the console or the macOS dialog `employmentcrew mail setup` opens; never in the conversation."}
+    default: {fn: from_file, args: {path: ../state/workspace.yaml, field: mail.source}}
+
+  - id: mailbox
+    fills: mail.address
+    needs: [mail, email]
+    when: {equals: [mail.source, imap]}
+    ask: Which address does their job mail go to?
+    default: {fn: answer_of, args: {field: owner.email}}

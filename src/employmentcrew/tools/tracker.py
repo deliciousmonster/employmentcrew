@@ -33,15 +33,22 @@ def rows(log: list) -> list:
     return sorted(out, key=lambda r: (r["applied"] or "9999").replace("x", "0"), reverse=True)  # "2026-10-1x" sorts as the 10th
 
 
+def as_of(log: list) -> date | None:
+    """The log's newest day: the date status.md is dated, so the same log always renders the same file."""
+    days = re.findall(r"\d{4}-\d{2}-\d{2}", json.dumps(log))
+    return date.fromisoformat(max(days)) if days else None
+
+
 def render(log: list, today: date | None = None) -> str:
     rs = rows(log)
+    today = today or as_of(log)
     counts = {}
     for r in rs:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     summary = ", ".join(f"{counts[s]} {s}" for s in sorted(counts, key=lambda s: ORDER.index(s) if s in ORDER else 99))
     cell = lambda s: s.replace("|", "\\|")
     lines = [f"# Applications", "",
-             f"Updated {today or date.today():%Y-%m-%d} from `log.json`; rebuilt by the crew, "
+             (f"Updated {today:%Y-%m-%d} from" if today else "Built from") + " `log.json`; rebuilt by the crew, "
              "so edit the log, not this file.", "", summary, "",
              "| Applied | Company | Role | Status | Since |", "|---|---|---|---|---|"]
     for r in rs:

@@ -781,6 +781,62 @@ config:
       - path: archive/
         holds: "Retired drafts and copies, and each migration's list of moves."
 
+    # What rebuilds a workspace (`employmentcrew workspace files|verify|rebuild|apply`, crewkit.rebuild): `generate`
+    # names the functions that compute the derived files, in order; `files` names who writes every other file, first
+    # match wins after the junk rules. A file templates/workspace/ holds needs no rule. A file no rule names fails
+    # `workspace verify`, so a flow that starts writing a new kind of file adds its rule here.
+    generate:
+      - map                                       # AGENTS.md: the map between its markers, from this file
+      - employmentcrew.tools.rebuild:status       # applications/status.md, from applications/log.json
+      - employmentcrew.tools.rebuild:career       # profile/linkedin.md and resumes/base/<slug>.md, from record/
+    files:
+      - {path: "**/.DS_Store", kind: junk, by: "macOS Finder"}
+      - {path: "**/Icon\r", kind: junk, by: "macOS Finder"}
+      - {path: ".claude/", kind: source, by: "Claude Code: the owner's permissions for this folder"}
+      - {path: "*.md", kind: source, by: "crewkit sdlc: brief, interview, requirements, development (sdlc init, then the owner)"}
+      - {path: "design/", kind: source, by: "crewkit sdlc: the design deliverable"}
+      - {path: "state/onboard*.yaml", kind: source, by: "onboard flow: the onboarding interview's answers and their record"}
+      - {path: "state/", kind: source, by: "the Lead: state.md at each milestone, decisions.md on each ruling; scouts and outreach ids write their yaml"}
+      - {path: "journal/", kind: source, by: "every flow: the session's log, appended"}
+      - {path: "knowledge/", kind: source, by: "the Lead (rules.md): one durable note a file, its INDEX row, each role's slice"}
+      - {path: "facts/", kind: source, by: "onboard and interview flows: the fact bank"}
+      - {path: "interviews/", kind: source, by: "interview flow: each round in the owner's words"}
+      - {path: "record/", kind: source, by: "record flow: `record import`, then the owner's edits"}
+      - {path: "profile/", kind: source, by: "profile sync and pangram flows: LinkedIn as read or published, and its checks"}
+      - {path: "resumes/", kind: source, by: "resume flow: the PDFs `record regen --pdf` builds (headless Chrome; the bytes vary by run) and their checks"}
+      - {path: "letters/", kind: source, by: "tailor flow: the base letter and the signature"}
+      - {path: "voice/", kind: source, by: "onboard flow: the owner's voice"}
+      - {path: "context/", kind: source, by: "the Lead: background the owner asked to keep"}
+      - {path: "applications/scout/", kind: source, by: "scout flow: each survey's scores"}
+      - {path: "applications/*.md", kind: source, by: "apply flow: notes kept across postings"}
+      - {path: "applications/*/", kind: source, by: "tailor, apply, outreach and pangram flows: one posting's materials, kept as sent"}
+      - {path: "evidence/", kind: source, by: "every flow: what each run read"}
+      - {path: "archive/", kind: source, by: "migrate and every retirement: retired copies, never rewritten"}
+
+    # Onboarding as an interview (crewkit.onboard): interviews/onboard.yaml asks what only the owner can say, its
+    # output is `answers` in the workspace, and `workspace onboard` writes each answer into the field `writes` names
+    # (file -> {field in the file: field in the answers}), keeping every comment; `workspace extract` reads them back.
+    onboard:
+      interview: interviews/onboard.yaml
+      answers: state/onboard.yaml
+      writes:
+        facts/facts.yaml:
+          person.name: owner.name
+          person.email: owner.email
+          person.location: owner.location
+          person.us_work_authorized: work.authorized
+          person.needs_sponsorship_us: work.sponsorship
+          target.title: target.title
+        state/targets.yaml:
+          title_include: search.titles
+          title_exclude: search.skip
+          location.home: owner.location
+          location.accept: search.places
+          min_fit_score: search.min_fit
+        state/workspace.yaml:
+          mail.source: mail.source
+          mail.address: mail.address
+
     # The layout before 2026-10-27: everything in agents/employ/, the sent PDFs in dated folders at the
     # root, the base PDFs in Base/, the tracker in agents/status.md. `migrate` names each old entry here.
     legacy:

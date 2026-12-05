@@ -22,29 +22,36 @@ writes only inside `<ws>`.
    work authorization, sponsorship, clearance, travel, salary and EEO answers come only from the
    owner. On a re-run, add only what the bank lacks and list each conflict with an existing fact
    instead of changing it.
-3. **Confirm with the owner.** Survey in rounds of up to four questions, as **Interview** step 2
-   does. What only the owner can answer and the person in the session can't (an operator onboarding for them)
-   goes into the bank as questions, as **Interview** step 2 says, never into the SDLC `interview.md`:
-   - The target title and sectors (`target:`), with the resume's own title as the first option.
-   - Work authorization, sponsorship, location and travel (`person:`), which form answers need.
+3. **Confirm with the owner.** The settings only the owner can give are an interview, not prose:
+   `<crew>/interviews/onboard.yaml` asks for the name, the email resumes carry, the location, work
+   authorization and sponsorship, the target title, the titles to look for and to skip, where the work
+   may be, the lowest fit score, and how the crew reads their mail, each with what the drafted bank
+   already says as its default. Relay it: `employmentcrew workspace interview <ws> next` prints the
+   next question as JSON; ask it with AskUserQuestion (the default first, marked "(Recommended)"), then
+   `employmentcrew workspace interview <ws> answer <id> "<answer>"` (no answer takes the default) until
+   `next` prints `done`. Then `employmentcrew workspace onboard <ws>` writes every answer into
+   `facts/facts.yaml`, `state/targets.yaml` and `state/workspace.yaml`. The answers stay in
+   `state/onboard.yaml` with their record beside it, so a re-run asks only what changed, and
+   `employmentcrew workspace extract <ws>` reads the same answers back out of any workspace.
+   What only the owner can answer and the person in the session can't (an operator onboarding for them)
+   goes into the bank as questions, as **Interview** step 2 says, never into the SDLC `interview.md`.
+   Then survey in rounds of up to four questions, as **Interview** step 2 does, for what the interview
+   doesn't hold:
+   - The sectors (`target.sectors`), travel, and the position the owner is building toward
+     (`interview_focus:`).
    - Any fact the resume states loosely (a range, "several", a figure without its unit), and any
      claim the owner would no longer make, which goes under `retired:` with the reason.
-   - The search: titles to look for, titles to skip, remote or on-site, the minimum fit score
-     (`targets.yaml`), and the position the owner is building toward (`interview_focus:`).
    - Where to look: the sources in the crew's catalog and the companies in `state/companies.yaml`, surveyed as **Scout** step 0
      does and written with `employmentcrew scouts select`.
    - Whether their LinkedIn profile should be read into `profile/linkedin.md` now (**Profile
      sync** step 1 does the reading; it saves both `linkedin.md` and `linkedin.live.md`).
    Write each answer with `source: answer-<date>` the turn it is given.
-   - How the crew reads their mail. Ask which address job mail goes to (the bank's `person.email` as
-     the first option) and whether to connect it directly, which lets the inbox run without a Claude
-     Gmail connector on their account. If yes, the owner enters the app password themselves, in one of
+   - When the interview's mail answer is `imap`, the owner enters the app password themselves, in one of
      two places the agent can't see: the console's **Connect email** form, or the macOS dialog that
      `employmentcrew mail setup --ws <ws> --address <address>` opens when the agent runs it. Never ask
      for the password, or for any password, in the conversation, and never type one anywhere. Setup
-     logs in once before it keeps anything; it writes only the address to `state/workspace.yaml`, and
-     the password goes to the Keychain, never to a file, so the workspace stays safe to commit or sync.
-     If they'd rather not, the Gmail connector stays the way in.
+     logs in once before it keeps anything, and the password goes to the Keychain, never to a file, so
+     the workspace stays safe to commit or sync.
 4. **Write the voice and base documents.**
    - Base resume: `<ws>/resumes/base/<slug of target.title>.md`, in the plain-text format of
      `<crew>/tests/fixtures/workdir/resumes/base/field-cto.md`, built from the bank.

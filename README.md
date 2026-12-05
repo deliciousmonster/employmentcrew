@@ -48,6 +48,21 @@ The owner's folder has one layout, declared in `src/employmentcrew/config/layout
 A workspace in the older `agents/employ/` layout is moved into this one by
 `tools/workspace.py migrate --apply`, which records every move in `archive/migration-<date>.json`.
 
+## Rebuilding a workspace
+
+Every file in an owner's folder has a maker. `src/employmentcrew/config/layout.yaml` (from `crew.spec.yaml`) names
+the functions that compute the derived files (the map in `AGENTS.md`, `applications/status.md`, `profile/linkedin.md`
+and `resumes/base/<slug>.md` from the record) and, for every other file, the flow that writes it.
+`employmentcrew workspace verify <folder>` rebuilds the folder twice in a scratch folder, its files linked rather than
+copied, and passes when every file has a rule and the second rebuild changes nothing. `workspace rebuild <folder>
+<new folder>` writes the rebuilt copy, and `workspace apply <folder>` refreshes the derived files in place.
+
+Onboarding's settings are an interview, `interviews/onboard.yaml`: the name, the email resumes carry, location, work
+authorization, the target title, the titles to look for and skip, where the work may be, the lowest fit score and how
+mail is read. Its answers live in the folder's `state/onboard.yaml`; `workspace onboard <folder>` writes them into the
+bank, `targets.yaml` and `workspace.yaml`, comments kept, and `workspace extract <folder>` reads them back out of any
+folder.
+
 ## The console
 
 An owner who doesn't use a terminal works from a web page on their own machine:

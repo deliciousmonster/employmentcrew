@@ -9,7 +9,11 @@ from unittest import mock
 
 import yaml
 
-from employmentcrew.tools import mail
+from crewkit import app
+from crewkit import mail as ck
+from employmentcrew.tools import inbox
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def raw(sender, subject, body, html=False, to="pat@example.com"):
@@ -75,7 +79,7 @@ class Inbox(unittest.TestCase):
     def test_check_files_what_an_inbox_run_would_and_writes_nothing(self):
         log = [{"company": "Acme", "role": "Staff Engineer", "status": "applied", "applied": "2026-12-01"},
                {"company": "Globex", "role": "Director", "status": "applied", "applied": "2026-12-01"}]
-        n, filed = mail.check(self.m, log, owner="pat@example.com")
+        n, filed = inbox.mail_check(self.m, log, owner="pat@example.com")
         self.assertEqual(n, 2)
         self.assertEqual([(f["company"], f["kind"]) for f in filed], [("Acme", "confirmation"), ("Globex", "interview")])
         self.assertEqual(log[0].get("emails"), None)  # the log in memory is untouched too
@@ -84,11 +88,11 @@ class Inbox(unittest.TestCase):
         import contextlib
         import io
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
-            mail.main(["--help"])
+        with contextlib.redirect_stdout(out):
+            app.run("employmentcrew", "mail", "crewkit.mail", ["--help"], root=ROOT)
         for word in ("setup", "search", "status", "pull", "check"):
             self.assertIn(word, out.getvalue())
-        self.assertEqual(mail.ck.service(), "employmentcrew-mail")  # the Keychain item a connected owner already has
+        self.assertEqual(ck.service(), "employmentcrew-mail")  # the Keychain item a connected owner already has
 
 
 if __name__ == "__main__":

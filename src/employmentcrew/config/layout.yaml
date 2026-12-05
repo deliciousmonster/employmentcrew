@@ -154,6 +154,8 @@ workspace:
     target_title: facts:target.title
     voice_directive: settings:voice_directive
   describe: employmentcrew.tools.workspace:describe_extra
+  root_of: employmentcrew.tools.workspace:root_of   # a legacy agents/employ/ folder names the folder above it
+  commands: {migrate: 'employmentcrew.tools.workspace:migrate_command'}
 
 # crewkit.questions (`employmentcrew facts ask|answer|file|withdraw`): what the crew still wants to know, in the
 # bank beside the facts each answer would fill; filed questions move to interviews/<date>.md.
@@ -165,6 +167,11 @@ questions:
            form_answers: Application forms}
   fields: [person]
   items: {list: roles, label: company, facts: facts}
+  commands: {check: 'employmentcrew.tools.facts:check_command'}
+
+# crewkit.mail (`employmentcrew mail`): the owner's mailbox over IMAP, with the inbox matcher's two legs over it.
+mail:
+  commands: {pull: 'employmentcrew.tools.inbox:MAIL_PULL', check: 'employmentcrew.tools.inbox:MAIL_CHECK'}
 
 # The layout before 2026-10-27: everything in agents/employ/, the sent PDFs in dated folders at the
 # root, the base PDFs in Base/, the tracker in agents/status.md. `migrate` names each old entry here.

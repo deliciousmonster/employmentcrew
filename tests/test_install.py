@@ -52,11 +52,10 @@ class CleanClone(unittest.TestCase):
         target = self.tmp / "owner"
         target.mkdir()
         (target / "Resume.pdf").write_bytes(b"%PDF")
-        script = self.clone / "src/employmentcrew/tools/workspace.py"
-        r = uv(self.clone, self.home, "python", str(script), "resolve", str(target))
+        r = uv(self.clone, self.home, "employmentcrew", "workspace", "resolve", str(target))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse(json.loads(r.stdout)["exists"])
-        r = uv(self.clone, self.home, "python", str(script), "init", str(target))
+        r = uv(self.clone, self.home, "employmentcrew", "workspace", "init", str(target))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout)["resumes"], ["Resume.pdf"])
         self.assertTrue((target / MARKER).is_file())

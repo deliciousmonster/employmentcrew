@@ -266,16 +266,12 @@ def spec():
     return rebuild.crew_spec(ROOT, "employmentcrew")
 
 
-if __name__ == "__main__":
-    from crewkit.rebuild import COMMANDS
-    if sys.argv[1:2] and sys.argv[1] in COMMANDS:
-        from crewkit import rebuild
-        raise SystemExit(rebuild.main(sys.argv[1:], spec(), root_of))
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if not args or args[0] != "migrate":
-        raise SystemExit(__doc__)
-    print(json.dumps(migrate(root_of(args[1] if len(args) > 1 else None), "--apply" in sys.argv), indent=1,
-                     ensure_ascii=False))
+def migrate_command(argv: list[str], ws_of) -> int:
+    """`workspace migrate [<path>] [--apply]` (layout `workspace.commands.migrate`): the moves from the agents/employ/
+    layout, by count, and with --apply made, each written to archive/migration-<date>.json."""
+    args = [a for a in argv if not a.startswith("--")]
+    print(json.dumps(migrate(ws_of(args[0] if args else None), "--apply" in argv), indent=1, ensure_ascii=False))
+    return 0
 
 
 def needs_bank(ctx) -> bool:

@@ -46,7 +46,7 @@ The owner's folder has one layout, declared in `src/employmentcrew/config/layout
 `journal/`, `context/` and `archive/`. A folder without a fact bank is started from
 `templates/workspace/` and onboarded from the resume it holds (`skills/employ/flows/onboard.md`).
 A workspace in the older `agents/employ/` layout is moved into this one by
-`tools/workspace.py migrate --apply`, which records every move in `archive/migration-<date>.json`.
+`employmentcrew workspace migrate --apply`, which records every move in `archive/migration-<date>.json`.
 
 ## Rebuilding a workspace
 
@@ -66,9 +66,11 @@ the same answers onboard a folder to the same bytes. `workspace onboard <folder>
 `targets.yaml` and `workspace.yaml`, comments kept, and `workspace extract <folder>` reads them back out of any folder.
 `workspace upgrade <folder>` brings a folder an older release built up to this one.
 
-`flow`, `upload`, `usage`, the questions under `facts` and the account and mailbox under `mail` are crewkit's
-(crewkit.flow, crewkit.upload, crewkit.usage, crewkit.questions, crewkit.mail), configured by `crew.spec.yaml`;
-`src/employmentcrew/tools/` holds the job search's own code.
+`workspace`, `flow`, `upload`, `usage`, `facts` and `mail` are crewkit's commands (crewkit.rebuild, crewkit.flow,
+crewkit.upload, crewkit.usage, crewkit.questions, crewkit.mail), named in `crew.spec.yaml`. The few words that are the
+job search's own reach them through the layout's `commands:`: `workspace migrate` (the old agents/employ/ layout),
+`facts check` (the bank's shape) and `mail pull|check` (the inbox matcher over the mailbox). `src/employmentcrew/tools/`
+holds only the job search's code.
 
 ## The console
 

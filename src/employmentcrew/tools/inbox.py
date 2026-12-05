@@ -32,6 +32,9 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 
+from crewkit.mail import LIMIT, search
+from crewkit.workspace import read_yaml
+
 from employmentcrew.tools import tracker, workspace
 
 # Senders that speak for a hiring system rather than one company; the company comes from the text.
@@ -240,6 +243,56 @@ def query(log: list, since: str | None = None, full: bool = False) -> list:
             out.append(head + "{" + " ".join(terms[i:i + GROUP]) + "} -in:sent -in:drafts " +
                        " ".join(f"-from:{a}" for a in ALERTS))
     return out
+
+
+# `employmentcrew mail pull|check`: the layout's `mail.commands` add these to crewkit.mail, each
+# (add_arguments, run(m, ws, args)); they run this module's searches and filing over the owner's mailbox.
+def mail_pull(m, log: list, since: str | None = None, full: bool = False, limit: int = LIMIT) -> list[dict]:
+    """Every message `inbox query`'s searches find, merged by id, oldest first."""
+    rows: dict[str, dict] = {}
+    for q in query(log, since=since, full=full):
+        for r in search(m, q, limit):
+            rows[r["id"]] = r
+    return sorted(rows.values(), key=lambda r: r["date"])
+
+
+def mail_check(m, log: list, since: str | None = None, full: bool = False, owner: str = "", ignore=(),
+          limit: int = LIMIT) -> tuple[int, list]:
+    """(messages read, what `inbox match` would file) for `inbox query`'s searches; writes nothing."""
+    rows = mail_pull(m, log, since, full, limit)
+    return len(rows), file(rows, log, owner, ignore)
+
+
+def _log(ws: Path) -> list:
+    raw = json.loads((ws / workspace.LOG).read_text())
+    return raw if isinstance(raw, list) else raw["applications"]
+
+
+def _mail_window(p) -> None:
+    p.add_argument("--since")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--limit", type=int, default=LIMIT)
+
+
+def _mail_pull(m, ws: Path, a) -> int:
+    for r in mail_pull(m, _log(ws), a.since, a.all, a.limit):
+        print(json.dumps(r, ensure_ascii=False))
+    return 0
+
+
+def _mail_check(m, ws: Path, a) -> int:
+    bank = read_yaml(ws / workspace.FACTS) or {}
+    rules = (read_yaml(ws / workspace.SETTINGS) or {}).get("inbox") or {}
+    n, filed = mail_check(m, _log(ws), a.since, a.all, ((bank.get("person") or {}).get("email") or ""),
+                     tuple(rules.get("ignore_senders") or ()), a.limit)
+    for f in filed:
+        print(json.dumps(f, ensure_ascii=False))
+    print(f"mail: {n} messages read, {len(filed)} an inbox run would file; nothing written", file=sys.stderr)
+    return 0
+
+
+MAIL_PULL = (_mail_window, _mail_pull)
+MAIL_CHECK = (_mail_window, _mail_check)
 
 
 def main(argv) -> None:

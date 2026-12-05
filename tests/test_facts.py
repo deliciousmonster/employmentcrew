@@ -6,7 +6,27 @@ from pathlib import Path
 
 import yaml
 
-from employmentcrew.tools import facts
+from crewkit import app, questions
+from employmentcrew.tools import facts as bank_facts, workspace
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def cli(*argv) -> int:
+    """`employmentcrew facts ...`, through the crew's command table: crewkit.questions with the layout's words."""
+    return app.run("employmentcrew", "facts", "crewkit.questions", list(argv), root=ROOT)
+
+
+class facts:  # the bank's questions are crewkit.questions over the layout's store; check is the crew's own
+    Refused = questions.Refused
+    check = staticmethod(bank_facts.check)
+    store = staticmethod(lambda ws: questions.Store.of(Path(ws), workspace.LAYOUT))
+    ask = staticmethod(lambda ws, *a, **k: questions.ask(facts.store(ws), *a, **k))
+    answer = staticmethod(lambda ws, *a, **k: questions.answer(facts.store(ws), *a, **k))
+    file = staticmethod(lambda ws, *a, **k: questions.file(facts.store(ws), *a, **k))
+    withdraw = staticmethod(lambda ws, *a, **k: questions.withdraw(facts.store(ws), *a, **k))
+    for_console = staticmethod(lambda ws: questions.for_console(facts.store(ws)))
+    main = staticmethod(lambda argv: cli(*argv))
 
 BANK = """# The fact bank. A comment the owner's crew wrote, which must survive every change.
 

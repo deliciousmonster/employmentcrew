@@ -63,7 +63,8 @@ def stock_summary(src, base_dir):
     if len(mine) < 2:
         return None
     for path in sorted(glob.glob(os.path.join(base_dir, "*.md"))):
-        base = summary_sentences(open(path, encoding="utf-8").read())
+        with open(path, encoding="utf-8") as f:
+            base = summary_sentences(f.read())
         if base and set(mine[1:]) <= set(base[1:]):
             return os.path.basename(path)
     return None
@@ -114,7 +115,8 @@ def check(pdf, source, facts=None, keywords=None, min_coverage=0.7):
     """Run every gate; returns (name, ok, detail) per gate."""
     facts = facts or bank_for(source)
     a = argparse.Namespace(pdf=pdf, source=source, facts=facts, keywords=keywords, min_coverage=min_coverage)
-    src = open(a.source, encoding="utf-8").read()
+    with open(a.source, encoding="utf-8") as f:
+        src = f.read()
     raw = pdftotext(a.pdf, "-raw")
     layout = pdftotext(a.pdf, "-layout")
     results = []
@@ -147,7 +149,8 @@ def check(pdf, source, facts=None, keywords=None, min_coverage=0.7):
     pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
     gate("pages", pages <= 2, f"{pages} pages")
 
-    facts_text = open(a.facts, encoding="utf-8").read()
+    with open(a.facts, encoding="utf-8") as f:
+        facts_text = f.read()
     facts = yaml.safe_load(facts_text)
     norm_facts = re.sub(r"\s+", " ", facts_text)
     figures = sorted(set(m.group(0).strip() for m in FIGURE.finditer(src)))

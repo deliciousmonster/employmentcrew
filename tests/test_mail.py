@@ -27,7 +27,7 @@ def raw(sender, subject, body, html=False, to="pat@example.com"):
 MESSAGES = {
     b"7": (1001, 9001, "03-Dec-2026 10:00:00 -0700", raw("Acme Recruiting <no-reply@greenhouse-mail.io>",
                                                          "Thank you for applying to Acme", "We received your application for Staff Engineer.")),
-    b"9": (1002, 9002, "04-Dec-2026 09:30:00 -0700", raw('"Globex" <jobs@globex.com>', "Next steps with Globex",
+    b"9": (1002, 9002, "04-Dec-2026 09:30:00 -0700", raw('"Globex" <jobs@globex.example.com>', "Next steps with Globex",
                                                          "We'd like to schedule an interview &amp; chat", html=True)),
 }
 
@@ -120,9 +120,9 @@ class Settings(unittest.TestCase):
         text = (self.ws / "state" / "workspace.yaml").read_text()
         self.assertTrue(text.startswith("# How this folder is kept.\nvcs:\n  kind: drive\n\n# Inbox rules.\ninbox:\n"))
         self.assertEqual(mail.settings(self.ws), {"address": "pat@example.com", "host": "imap.gmail.com", "port": 993})
-        mail.write_settings(self.ws, "kim@example.com")
+        mail.write_settings(self.ws, "sam@example.com")
         self.assertEqual(yaml.safe_load((self.ws / "state" / "workspace.yaml").read_text())["mail"]["address"],
-                         "kim@example.com")
+                         "sam@example.com")
         self.assertEqual(len(re.findall(r"(?m)^mail:", (self.ws / "state" / "workspace.yaml").read_text())), 1)
         self.assertNotIn("password", (self.ws / "state" / "workspace.yaml").read_text().lower().replace("app password", ""))
 
@@ -147,7 +147,7 @@ class Settings(unittest.TestCase):
         self.assertIsNone(yaml.safe_load(path.read_text())["mail"])
         self.assertEqual(yaml.safe_load(path.read_text())["inbox"], yaml.safe_load(before)["inbox"])
         self.assertFalse(mail.clear_settings(self.ws))
-        mail.write_settings(self.ws, "kim@example.com")  # connects again in the same place
+        mail.write_settings(self.ws, "sam@example.com")  # connects again in the same place
         self.assertEqual(len(re.findall(r"(?m)^mail:", path.read_text())), 1)
 
     def test_disconnect_forgets_the_password_and_says_to_revoke_it(self):

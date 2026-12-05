@@ -1,6 +1,6 @@
 [project]
 name = "employmentcrew"
-version = "0.6.0"
+version = "0.6.1"
 description = "A job-search crew: /employ under Claude Code, and a CrewAI crew from the same config."
 license = "MIT"
 license-files = ["LICENSE"]

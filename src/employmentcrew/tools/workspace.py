@@ -279,3 +279,9 @@ def needs_bank(ctx) -> bool:
     bank is the owner's, and a resume folds into it through **Record**, never by redrafting."""
     bank = workspace.read_yaml(ctx.folder.parent / FACTS) or {}
     return not bank.get("roles")
+
+
+def title_slug(ctx) -> str:
+    """The onboarding interview's base resume name: the target title's slug (resumes/base/<slug>.md)."""
+    from crewkit.onboard import get
+    return slug(str(get(ctx.doc, "target.title") or "base"))

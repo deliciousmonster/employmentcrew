@@ -62,7 +62,7 @@ class Rebuild(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             workspace.init(Path(t))
             onboard.apply(Path(t), layout, answers)
-            self.assertEqual(onboard.extract(Path(t), layout), answers)
+            self.assertEqual(onboard.extract(Path(t), layout, self.spec.template), answers)
             settings = yaml.safe_load((Path(t) / workspace.SETTINGS).read_text())
             self.assertEqual(settings["mail"], {"source": "imap", "address": "pat@example.com"})
             self.assertIn("# as on the resume", (Path(t) / workspace.FACTS).read_text())
@@ -98,6 +98,44 @@ roles:
 education: []
 publications: []
 skills: {Leadership: [hiring]}
+"""
+
+
+BASE = """PAT EXAMPLE
+Staff Engineer
+Springfield, IL | pat@example.com
+
+SUMMARY
+
+Staff engineer who grows platform teams.
+
+EXPERIENCE
+
+Staff Engineer | Acme Data | Springfield, IL | Jan 2020 - Present
+- Grew the platform team from 3 to 12 engineers.
+
+SKILLS
+
+Leadership: hiring
+"""
+VOICE = """voice_md: |
+  # The owner's voice
+
+  ## Approved summary
+
+  Approved 2026-12-05:
+
+  > Staff engineer who grows platform teams.
+
+  ## Diction
+
+  Plain, first-person, short sentences.
+
+  ## Pedigree
+
+  Acme Data.
+phrases:
+  - {id: staff-engineer, use: Staff Engineer, facts: [acme-team], text: "I grow platform teams."}
 """
 
 
@@ -142,6 +180,13 @@ class Onboarding(unittest.TestCase):
         q = self.step(ws, "answer", "bank", "--accept")
         self.assertEqual((q["id"], q["default"]), ("name", "Pat Example"))
         while not q.get("done"):
+            if q.get("kind") == "draft":  # the relaying agent writes what the prompt asks, then the owner confirms it
+                drafts = {"base_resume": [BASE.replace("3 to 12", "3 to 13"), BASE], "voice": [VOICE.replace("acme-team", "acme-x"), VOICE]}
+                bad, good = drafts[q["id"]]
+                self.assertTrue(self.step(ws, "answer", q["id"], bad)["errors"])  # the check refuses a claim the bank lacks
+                self.assertEqual(self.step(ws, "answer", q["id"], good)["kind"], "confirm")
+                q = self.step(ws, "answer", q["id"], "--accept")
+                continue
             self.assertIn("id", q, q)
             given = [] if "default" in q else ["no"] if q["type"] == "bool" else \
                 [q["options"][0]["value"]] if q.get("options") else ["x"]
@@ -151,6 +196,10 @@ class Onboarding(unittest.TestCase):
         self.assertEqual(bank["roles"][0]["facts"][0]["id"], "acme-team")
         self.assertEqual((bank["person"]["name"], bank["target"]["title"]), ("Pat Example", "Staff Engineer"))
         self.assertIn("# The fact bank.", (ws / "facts/facts.yaml").read_text())  # the template's comments stay
+        self.assertEqual((ws / "resumes/base/staff-engineer.md").read_text(), BASE)
+        self.assertIn("Staff engineer who grows platform teams.", (ws / "voice/voice.md").read_text())
+        self.assertEqual(yaml.safe_load((ws / "record/letters.yaml").read_text())["phrases"][0]["facts"], ["acme-team"])
+        self.assertTrue((ws / "record/history.yaml").is_file())  # built from the base resume by onboard's after-step
         self.assertEqual(self.run_ws("verify", str(ws))[0], 0)
 
         two = self.start("two")  # the same resume, the same recorded answers and replies: nobody is asked anything

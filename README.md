@@ -57,13 +57,16 @@ and `resumes/base/<slug>.md` from the record) and, for every other file, the flo
 copied, and passes when every file has a rule and the second rebuild changes nothing. `workspace rebuild <folder>
 <new folder>` writes the rebuilt copy, and `workspace apply <folder>` refreshes the derived files in place.
 
-Onboarding is an interview, `interviews/onboard.yaml`: the resume to start from, its text, the fact bank drafted
-from that text (by the agent relaying the interview, or a model in a terminal) and checked by `employmentcrew facts
-check`'s rules before the owner confirms it, then the name, the email resumes carry, location, work authorization, the
-target title, the titles to look for and skip, where the work may be, the lowest fit score and how mail is read. The
-answers live in the folder's `state/onboard.yaml`, their provenance and each draft beside it, so the same resume and
-the same answers onboard a folder to the same bytes. `workspace onboard <folder>` writes them into the bank,
-`targets.yaml` and `workspace.yaml`, comments kept, and `workspace extract <folder>` reads them back out of any folder.
+Onboarding is an interview, `interviews/onboard.yaml`, and three prompts: the resume to start from and its text; the
+fact bank drafted from that text (by the agent relaying the interview, or a model in a terminal) and checked by
+`employmentcrew facts check`'s rules before the owner confirms it; the name, the email resumes carry, location, work
+authorization, the target title, the titles to look for and skip, where the work may be, the lowest fit score, how mail
+is read, the sectors, travel and the position they are building toward; then the base resume drafted from the bank
+and the voice and letters' key phrase drawn from its approved summary, each checked and confirmed. The answers live in
+the folder's `state/onboard.yaml`, their provenance and each draft beside it, so the same resume and the same answers
+onboard a folder to the same bytes. `workspace onboard <folder>` writes them into the bank, `targets.yaml`,
+`workspace.yaml`, the base resume, `voice/voice.md` and `record/letters.yaml`, comments kept, then builds `record/`
+from the base resume; `workspace extract <folder>` reads them back out of any folder.
 `workspace upgrade <folder>` brings a folder an older release built up to this one.
 
 `workspace`, `flow`, `upload`, `usage`, `facts` and `mail` are crewkit's commands (crewkit.rebuild, crewkit.flow,

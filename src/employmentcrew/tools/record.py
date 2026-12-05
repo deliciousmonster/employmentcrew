@@ -520,6 +520,16 @@ def link_facts(text: str, facts: list) -> list:
     return [f["id"] for f in facts if figs & _figures(f.get("text", ""))]
 
 
+def onboarded(ws: Path, answers: dict) -> list[str]:
+    """After `workspace onboard` (layout `onboard.after`): build record/ from the base resume onboarding wrote, once,
+    in a workspace that has no record yet."""
+    ws = Path(ws)
+    if (ws / "record/history.yaml").exists() or not list((ws / "resumes/base").glob("*.md")):
+        return []
+    done = import_record(ws)
+    return [f"built record/ from the base resume: {json.dumps(done, sort_keys=True)}"]
+
+
 def import_record(ws: Path) -> dict:
     """Build record/ from the workspace's profile/linkedin.md and resumes/base/*.md."""
     ws = Path(ws)

@@ -4,7 +4,10 @@
 # say, each default what the drafted bank (or an existing bank) already says. Its output is the workspace's
 # state/onboard.yaml, with each answer's provenance in state/onboard.answers.yaml and each model reply in
 # state/onboard.replies.yaml, so the same resume and the same recorded answers onboard to the same bytes.
-# `employmentcrew workspace onboard <ws>` writes the answers into the bank, targets.yaml and workspace.yaml through
+# Then the base resume (prompts/base_resume.md) and the voice and key phrase (prompts/voice.md) are drafted from the
+# confirmed bank, checked and confirmed the same way.
+# `employmentcrew workspace onboard <ws>` writes the answers into the bank, targets.yaml, workspace.yaml and those
+# documents, then builds record/ from the base resume, through
 # config/layout.yaml's `onboard.writes`, and `workspace extract <ws>` reads them back. The Lead relays it with
 # `employmentcrew workspace interview <ws> next|answer`.
 interview: onboard
@@ -114,3 +117,56 @@ questions:
     when: {equals: [mail.source, imap]}
     ask: Which address does their job mail go to?
     default: {fn: answer_of, args: {field: owner.email}}
+
+  - id: sectors
+    fills: target.sectors
+    type: list
+    ask: Which sectors should the search favor (one per line, or none)?
+    why: The scout ranks a posting higher in them, and the interview asks toward them.
+    default: {fn: answer_or_file, args: {answer: bank.target.sectors, path: ../facts/facts.yaml, field: target.sectors}}
+
+  - id: travel
+    fills: owner.travel
+    ask: How much travel is fine, in the owner's words?
+    why: Forms ask it, and the scout reads it against what a posting wants.
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: person.travel}}
+
+  - id: focus
+    fills: focus
+    ask: What position is the owner building toward, beyond the next title?
+    why: The Interview flow asks toward it, and summaries and letters lean on it.
+    default: {fn: from_file, args: {path: ../facts/facts.yaml, field: interview_focus}}
+
+  - id: linkedin
+    fills: linkedin.read
+    type: bool
+    ask: Should the crew read their LinkedIn profile into the workspace now?
+    why: Profile sync reads it once and keeps it beside the record; without it the record starts from the resume alone.
+    default: false
+
+  - id: base_slug
+    fills: base.slug
+    needs: [title]
+    when: {set: bank}
+    answer: {fn: employmentcrew.tools.workspace:title_slug}
+
+  - id: base_resume
+    fills: base.resume
+    needs: [bank, base_slug]
+    when: {set: bank}
+    ask: The base resume drafted from the bank. Is the summary in the owner's words, and is every line right?
+    why: Every tailored resume starts from it, and its approved summary sets the shape of every summary after it.
+    answer: {infer: deep, prompt: prompts/base_resume.md}
+    check: {fn: "employmentcrew.tools.facts:resume_check"}
+    confirm: true
+
+  - id: voice
+    fills: voice
+    type: yaml
+    needs: [base_resume]
+    when: {set: base.resume}
+    ask: The owner's voice and the cover letters' key phrase, drawn from the approved summary. Are they right?
+    why: Every draft the crew writes follows the voice, and each letter's second paragraph opens with a key phrase.
+    answer: {infer: deep, prompt: prompts/voice.md}
+    check: {fn: "employmentcrew.tools.facts:voice_check"}
+    confirm: true

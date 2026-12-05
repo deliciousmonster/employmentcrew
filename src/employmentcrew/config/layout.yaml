@@ -135,6 +135,9 @@ onboard:
       person.us_work_authorized: work.authorized
       person.needs_sponsorship_us: work.sponsorship
       target.title: target.title
+      target.sectors: target.sectors
+      person.travel: owner.travel
+      interview_focus: focus
     state/targets.yaml:
       title_include: search.titles
       title_exclude: search.skip
@@ -144,6 +147,15 @@ onboard:
     state/workspace.yaml:
       mail.source: mail.source
       mail.address: mail.address
+    # the documents drafted from the confirmed bank, each confirmed in turn; `.` is the whole file
+    resumes/base/{base.slug}.md:
+      .: base.resume
+    voice/voice.md:
+      .: voice.voice_md
+    record/letters.yaml:
+      phrases: voice.phrases
+  # then the record is built from the base resume (`record import`), in a workspace with none yet
+  after: [employmentcrew.tools.record:onboarded]
 
 # crewkit.rebuild: a folder is a started workspace once it holds a fact bank; `workspace resolve` reads these
 # fields and adds the job search's own (file_prefix, base_resume, the resumes at the top, legacy).

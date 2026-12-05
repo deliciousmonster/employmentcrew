@@ -68,6 +68,47 @@ def bank_check(ctx) -> list[str]:
     return check(ctx.value)
 
 
+FIGURE = re.compile(r"\d[\d,.]*\s?(?:%|x|ms|[KMB]\b)?")
+
+
+def resume_check(ctx) -> list[str]:
+    """The onboarding interview's check on the base resume it drafts: every figure in it is one the bank holds."""
+    from crewkit.onboard import get
+    bank = get(ctx.doc, "bank") or {}
+    told = " ".join(str(f.get("text") or "") for r in bank.get("roles") or [] for f in r.get("facts") or [])
+    text = str(ctx.value or "")
+    body = text.split("EXPERIENCE", 1)[-1].split("EDUCATION", 1)[0]  # the header's phone and the dates are not claims
+    body = "\n".join(line for line in body.splitlines() if not line.count(" | ") >= 2)
+    out = [f"the figure {m.group(0).strip()} is in no fact" for m in FIGURE.finditer(body) if m.group(0).strip() not in told]
+    if "SUMMARY" not in text or "EXPERIENCE" not in text:
+        out.append("the resume has a SUMMARY and an EXPERIENCE section")
+    return out
+
+
+def voice_check(ctx) -> list[str]:
+    """The onboarding interview's check on the voice it drafts: the voice file's sections, and each key phrase citing
+    facts the bank holds."""
+    from crewkit.onboard import get
+    v = ctx.value if isinstance(ctx.value, dict) else {}
+    ids = {f.get("id") for r in (get(ctx.doc, "bank") or {}).get("roles") or [] for f in r.get("facts") or []}
+    out = [f"voice_md: the section {h}" for h in ("## Approved summary", "## Diction", "## Pedigree")
+           if h not in str(v.get("voice_md") or "")]
+    phrases = v.get("phrases")
+    if not isinstance(phrases, list) or not phrases:
+        return out + ["phrases: a list of key phrases"]
+    for i, ph in enumerate(phrases):
+        where = f"phrases.{(ph or {}).get('id') or i}"
+        if not isinstance(ph, dict) or not ID.match(str(ph.get("id") or "")):
+            out.append(f"{where}: an id of lowercase letters, digits and dashes")
+            continue
+        if not str(ph.get("text") or "").strip():
+            out.append(f"{where}: text")
+        out += [f"{where}: the fact {f} is not in the bank" for f in ph.get("facts") or [] if f not in ids]
+        if not ph.get("facts"):
+            out.append(f"{where}: the facts it rests on")
+    return out
+
+
 def check_command(argv: list[str], ws_of) -> int:
     """`facts check [--ws W | --file F]` (layout `questions.commands.check`)."""
     opt = lambda k: argv[argv.index(k) + 1] if k in argv and argv.index(k) + 1 < len(argv) else None

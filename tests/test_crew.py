@@ -192,7 +192,7 @@ class Sdlc(unittest.TestCase):
                              {k: v for k, v in before.items() if k != "AGENTS.md"})
             self.assertEqual(agents.read_text(), "# Acme search\n\n" + workspace.render_map() + "\n\ntail\n")
             for rel in ("brief.md", "interview.md", "requirements.md", "design/", "development.md"):
-                self.assertIn(f"| `{rel}` |", agents.read_text())
+                self.assertIn(f"\n- `{rel}`: ", agents.read_text())
             self.assertIn("stage brief", self.run_sdlc("--ws", tmp, "status").stdout)
             self.assertEqual(workspace.describe(Path(tmp))["resumes"], workspace.describe(WS)["resumes"])
             self.assertIn("map: ", self.run_sdlc("--ws", tmp, "init").stdout)
@@ -378,8 +378,10 @@ class Wake(unittest.TestCase):
         return e.exception.code, out.getvalue()
 
     def test_wake_check_runs_through_the_dispatch_table(self):
+        from crewkit import app
+
         from employmentcrew.main import COMMANDS
-        self.assertEqual(COMMANDS["wake"], "crewkit.wake")
+        self.assertEqual(app.table(COMMANDS)["wake"], "crewkit.wake")  # crewkit's, in every crew
         self.transcript("s-idle", [{"type": "user", "timestamp": "2026-11-30T01:00:00Z",
                                     "message": {"role": "user", "content": "hello"}}])
         self.assertEqual(self.check("s-idle"), (0, "nothing in flight\n"))

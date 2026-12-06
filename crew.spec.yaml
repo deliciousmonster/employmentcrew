@@ -4,35 +4,30 @@ version: 2
 name: employmentcrew
 skill: employ
 purpose: 'A job-search crew: /employ under Claude Code, and a CrewAI crew from the same config.'
-# `employmentcrew <command>`: crewkit's installer, sdlc, wake and console, then these. A path, a flag or nothing is the
-# headless CrewAI run (employmentcrew.run), which needs the `run` extra.
+# `employmentcrew <command>`: crewkit's installer and the commands crewkit gives every crew (`workspace`, with
+# `migrate` from the layout's workspace.commands; `sdlc`, `wake`, `console`, `flow`, `upload`, `usage`, `questions`),
+# then these, the crew's own. A path, a flag or nothing is the headless CrewAI run (employmentcrew.run), which needs
+# the `run` extra.
 cli:
   commands:
     scouts: employmentcrew.tools.scouts
     record: employmentcrew.tools.record
     tracker: employmentcrew.tools.tracker
     inbox: employmentcrew.tools.inbox
-    upload: crewkit.upload                  # crewkit's: stage a file outside synced folders
-    workspace: crewkit.rebuild              # crewkit's, with `migrate` from the layout's workspace.commands
     pangram: employmentcrew.tools.pangram
     ats_check: employmentcrew.tools.ats_check
     build_resume: employmentcrew.tools.build_resume
-    usage: crewkit.usage                    # crewkit's, with the command and budgets in `usage:` below
-    flow: crewkit.flow                      # crewkit's: a flow's sections, or rules.md whole
     outreach: employmentcrew.tools.outreach
-    facts: crewkit.questions                # crewkit's, over the bank; `check` from the layout's questions.commands
+    facts: crewkit.questions                # crewkit's `questions`, under this word; `check` from questions.commands
     mail: crewkit.mail                      # crewkit's; `pull` and `check` from the layout's mail.commands
     brief: employmentcrew.brief
     render: employmentcrew.render:main      # the role briefs, agents and roles.json
-    sdlc: employmentcrew.tools.sdlc         # crewkit's `sdlc`; init also refreshes AGENTS.md's map
-    wake: crewkit.wake                      # the Lead's wake cron runs `employmentcrew wake check --session <id>`
   run: employmentcrew.run:kickoff
   default: true
 # `employmentcrew usage` (crewkit.usage): the cycle a /employ prompt starts, and the peak context each role's run
 # should stay under when it finds nothing new; the Lead's is what one turn may add (2026-11-04: a quiet inbox leg of
 # 3 threads took 99,558 tokens).
 usage:
-  command: /employ
   budgets: {lead: 40000, employ-correspondent: 60000, employ-alerts: 60000, employ-scout: 60000, employ-tailor: 90000,
             employ-applicant: 90000, employ-profile-editor: 90000, employ-reviewer: 60000}
 # Its briefs have a shape of their own (src/employmentcrew/render.py), so `render` is one of its commands.

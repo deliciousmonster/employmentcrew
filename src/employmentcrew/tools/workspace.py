@@ -26,8 +26,7 @@ from datetime import date
 from pathlib import Path
 
 import yaml
-from crewkit import workspace
-from crewkit.layout import WorkspaceLayout
+from crewkit import rebuild, workspace
 from crewkit.sdlc import DELIVERABLES
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -42,10 +41,10 @@ AGENTS, FACTS, TARGETS, STATE, SETTINGS, VOICE = (PATHS[k] for k in ("agents", "
 LOG, STATUS, SCOUT, APPLICATIONS = (PATHS[k] for k in ("log", "status", "scout", "applications"))
 EVIDENCE, BASE, ARCHIVE = PATHS["evidence"], PATHS["base"], PATHS["archive"]
 LEGACY = Path(LAYOUT["legacy"]["root"])
-# the layout's rows, then crewkit's SDLC deliverables (brief.md, interview.md, requirements.md, design/, development.md)
-LAYOUT_FILE = WorkspaceLayout(LAYOUT, by="workspace.py", style="table", map_key="agents")
+# the layout's rows, then crewkit's SDLC deliverables (brief.md, interview.md, requirements.md, design/, development.md),
+# rendered as `employmentcrew workspace rebuild` renders them
+LAYOUT_FILE = rebuild.crew_spec(ROOT, "employmentcrew").layout
 MAP_OPEN, MAP_CLOSE = LAYOUT_FILE.map_open, "<!-- /map -->"
-MAP = [{"path": p, **e} for p, e in LAYOUT_FILE.map.items()]
 render_map, write_map = LAYOUT_FILE.render_map, LAYOUT_FILE.write_map
 
 

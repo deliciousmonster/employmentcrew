@@ -266,6 +266,7 @@ class Commands(unittest.TestCase):
 
         self.assertEqual(check_skills(ROOT / "skills"), [])
         text = "\n".join(p.read_text() for p in (ROOT / "skills").rglob("*.md"))
-        from employmentcrew.main import INSTALLER
-        named = set(re.findall(r"`employmentcrew (\w+)", text)) - set(INSTALLER) - {"render"}
-        self.assertEqual(named - set(COMMANDS), set())
+        from crewkit import app
+
+        named = set(re.findall(r"`employmentcrew (\w+)", text)) - {"render"}
+        self.assertEqual(named - set(app.table(COMMANDS)), set())  # crewkit's installer and commands, then the crew's

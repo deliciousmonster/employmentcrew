@@ -36,60 +36,27 @@ render: command
 # uploaded until ats_check has passed on that very file (src/employmentcrew/tools/guard.py).
 guard:
   checks: [employmentcrew.tools.guard:archive_check, employmentcrew.tools.guard:upload_check]
-install: |
-  [tool.crewkit]
-  name = "employmentcrew"
-  skills = ["employ"]
-  repo = "deliciousmonster/employmentcrew"
-  bin = ["employmentcrew"]        # ~/.local/bin/employmentcrew, so flows run `employmentcrew <tool> ...`
-  agents_dir = ".claude/agents"   # employ-<role>.md, rendered by `employmentcrew render`
-
-  # `employmentcrew lint` (and `render`): each flow a role runs declares its tools on a **Tools:** line,
-  # and a tool the role's capabilities in tools.yaml don't bind fails.
-  [tool.crewkit.flows]
-  tools = "src/employmentcrew/config/tools.yaml"
-  crew = "src/employmentcrew/config/crew.yaml"
-  path = "skills/employ/flows/{flow}.md"
-
-  # The role policy (.claude/roles.json), the never-lists (sdlc approve is the Lead's), and the crew's checks
-  # (src/employmentcrew/guard.py, generated from the spec's `guard:`, on crewkit.hook).
-  [[tool.crewkit.hooks]]
-  event = "PreToolUse"
-  matcher = "Bash|mcp__.*|WebFetch|WebSearch|Edit|Write|Agent|Task|CronCreate|CronList|CronDelete|TaskStop"
-  command = "{crew_path}/.venv/bin/python {crew_path}/src/employmentcrew/guard.py"
-
-  [[tool.crewkit.hooks]]
-  event = "Stop"
-  command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline employ || true"
-
-  # The Lead never ends a turn with background work in flight and no wake cron armed (crewkit.wake); the argument
-  # is the console command the wake cron's `<crew> wake check` runs.
-  [[tool.crewkit.hooks]]
-  event = "Stop"
-  command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop employmentcrew --workspace facts/facts.yaml || true"
-
-  [[tool.crewkit.prerequisites]]
-  name = "poppler (pdftotext, pdfinfo)"
-  level = "soft"
-  binaries = ["pdftotext", "pdfinfo"]
-  hint = "ats_check needs it: brew install poppler (macOS) or apt install poppler-utils (Linux)"
-
-  [[tool.crewkit.prerequisites]]
-  name = "Chrome or Chromium"
-  level = "soft"
-  binaries = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]
-  hint = "build_resume prints the PDF with it; on macOS /Applications/Google Chrome.app is found without PATH; or set EMPLOYMENTCREW_CHROME"
-
-  [[tool.crewkit.prerequisites]]
-  name = "Claude in Chrome extension, signed in to claude.ai"
-  level = "soft"
-  hint = "manual check: LinkedIn and Greenhouse flows drive your Chrome through the extension (list_connected_browsers must return a browser)"
-
-  [[tool.crewkit.prerequisites]]
-  name = "gh"
-  level = "soft"
-  binaries = ["gh"]
-  hint = "optional; only needed to fetch or update the clone from GitHub"
+# What install adds beyond what every crew has (crewkit.generate.install_toml): the doctor's prerequisites.
+install:
+  repo: deliciousmonster/employmentcrew
+  prerequisites:
+  - name: poppler (pdftotext, pdfinfo)
+    level: soft
+    binaries: [pdftotext, pdfinfo]
+    hint: 'ats_check needs it: brew install poppler (macOS) or apt install poppler-utils (Linux)'
+  - name: Chrome or Chromium
+    level: soft
+    binaries: [google-chrome, google-chrome-stable, chromium, chromium-browser, chrome]
+    hint: build_resume prints the PDF with it; on macOS /Applications/Google Chrome.app is found without PATH; or set
+      EMPLOYMENTCREW_CHROME
+  - name: Claude in Chrome extension, signed in to claude.ai
+    level: soft
+    hint: 'manual check: LinkedIn and Greenhouse flows drive your Chrome through the extension (list_connected_browsers
+      must return a browser)'
+  - name: gh
+    level: soft
+    binaries: [gh]
+    hint: optional; only needed to fetch or update the clone from GitHub
 config:
   agents:
     # CrewAI agents. `tier` is this repository's addition: models.yaml maps it to a model per runtime,

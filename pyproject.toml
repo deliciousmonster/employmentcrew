@@ -1,6 +1,6 @@
 [project]
 name = "employmentcrew"
-version = "0.11.0"
+version = "0.12.0"
 description = "A job-search crew: /employ under Claude Code, and a CrewAI crew from the same config."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -24,38 +24,39 @@ build-backend = "hatchling.build"
 packages = ["src/employmentcrew"]
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.37.0" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.38.0" }
 
 [tool.crewai]
 type = "crew"
 
 [tool.crewkit]
+# Generated from crew.spec.yaml's `install:` by `crewkit spec generate`: what every crew installs,
+# then this crew's own hooks and prerequisites.
 name = "employmentcrew"
 skills = ["employ"]
 repo = "deliciousmonster/employmentcrew"
-bin = ["employmentcrew"]        # ~/.local/bin/employmentcrew, so flows run `employmentcrew <tool> ...`
-agents_dir = ".claude/agents"   # employ-<role>.md, rendered by `employmentcrew render`
+bin = ["employmentcrew"]
+agents_dir = ".claude/agents"
 
-# `employmentcrew lint` (and `render`): each flow a role runs declares its tools on a **Tools:** line,
-# and a tool the role's capabilities in tools.yaml don't bind fails.
+# `crewkit lint`: each flow a role runs declares its tools on a **Tools:** line, held to tools.yaml.
 [tool.crewkit.flows]
 tools = "src/employmentcrew/config/tools.yaml"
 crew = "src/employmentcrew/config/crew.yaml"
 path = "skills/employ/flows/{flow}.md"
 
-# The role policy (.claude/roles.json), the never-lists (sdlc approve is the Lead's), and the crew's checks
-# (src/employmentcrew/guard.py, generated from the spec's `guard:`, on crewkit.hook).
+# Hold each role to tools.yaml in any permission mode: crewkit.hook over the .claude/roles.json render writes, then
+# the spec's `guard:` checks.
 [[tool.crewkit.hooks]]
 event = "PreToolUse"
-matcher = "Bash|mcp__.*|WebFetch|WebSearch|Edit|Write|Agent|Task|CronCreate|CronList|CronDelete|TaskStop"
-command = "{crew_path}/.venv/bin/python {crew_path}/src/employmentcrew/guard.py"
+matcher = "Bash|Monitor|mcp__.*|WebFetch|WebSearch|Edit|Write|NotebookEdit|Agent|Task|Workflow|CronCreate|CronList|CronDelete|TaskStop"
+command = "{crew_path}/.venv/bin/python {crew_path}/src/employmentcrew/guard.py pre"
 
+# The cycle's tokens and API price after each reply (crewkit.stopline).
 [[tool.crewkit.hooks]]
 event = "Stop"
 command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline employ || true"
 
-# The Lead never ends a turn with background work in flight and no wake cron armed (crewkit.wake); the argument
-# is the console command the wake cron's `<crew> wake check` runs.
+# Block the end of a Lead's turn once while background work is in flight and no wake cron is armed (crewkit.wake).
 [[tool.crewkit.hooks]]
 event = "Stop"
 command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop employmentcrew --workspace facts/facts.yaml || true"

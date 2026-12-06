@@ -133,10 +133,10 @@ class Layout(unittest.TestCase):
     def test_the_template_map_is_the_one_layout_yaml_renders_and_every_path_has_a_place(self):
         text = (workspace.TEMPLATE / "AGENTS.md").read_text()
         self.assertIn(workspace.render_map(), text)
-        for row in workspace.LAYOUT["map"]:
-            top = row["path"].split("/")[0]
-            self.assertTrue((workspace.TEMPLATE / top).exists(), row["path"])
-        for name in ("facts", "targets", "state", "settings", "decisions", "voice", "log", "agents"):
+        for path in workspace.LAYOUT["map"]:
+            top = path.split("/")[0]
+            self.assertTrue((workspace.TEMPLATE / top).exists(), path)
+        for name in ("facts", "targets", "state", "settings", "decisions", "voice", "log", "map"):
             self.assertTrue((workspace.TEMPLATE / workspace.PATHS[name]).is_file(), name)
 
     def test_every_role_has_a_slice_in_the_template_and_its_brief_reads_it(self):

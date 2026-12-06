@@ -25,25 +25,24 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import yaml
 from crewkit import rebuild, workspace
 from crewkit.sdlc import DELIVERABLES
 
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE = ROOT / "templates" / "workspace"
-LAYOUT = yaml.safe_load((Path(__file__).resolve().parents[1] / "config" / "layout.yaml").read_text())
+# config/layout.yaml over crewkit's base (crewkit.layout.BASE), as `employmentcrew workspace rebuild` reads it; its map
+# is the layout's rows, then crewkit's SDLC deliverables (brief.md, interview.md, requirements.md, design/, development.md)
+LAYOUT_FILE = rebuild.crew_spec(ROOT, "employmentcrew").layout
+LAYOUT = LAYOUT_FILE.data
 RESUME_TYPES = {".pdf", ".docx", ".doc", ".md", ".txt", ".rtf"}
 NOT_RESUMES = {"AGENTS.md", "CLAUDE.md", "README.md", *DELIVERABLES}  # the SDLC deliverables sit at the root too
 
 # The layout's paths, relative to the workspace root, by the names layout.yaml gives them.
 PATHS = {k: Path(v) for k, v in LAYOUT["paths"].items()}
-AGENTS, FACTS, TARGETS, STATE, SETTINGS, VOICE = (PATHS[k] for k in ("agents", "facts", "targets", "state", "settings", "voice"))
+AGENTS, FACTS, TARGETS, STATE, SETTINGS, VOICE = (PATHS[k] for k in ("map", "facts", "targets", "state", "settings", "voice"))
 LOG, STATUS, SCOUT, APPLICATIONS = (PATHS[k] for k in ("log", "status", "scout", "applications"))
 EVIDENCE, BASE, ARCHIVE = PATHS["evidence"], PATHS["base"], PATHS["archive"]
 LEGACY = Path(LAYOUT["legacy"]["root"])
-# the layout's rows, then crewkit's SDLC deliverables (brief.md, interview.md, requirements.md, design/, development.md),
-# rendered as `employmentcrew workspace rebuild` renders them
-LAYOUT_FILE = rebuild.crew_spec(ROOT, "employmentcrew").layout
 MAP_OPEN, MAP_CLOSE = LAYOUT_FILE.map_open, "<!-- /map -->"
 render_map, write_map = LAYOUT_FILE.render_map, LAYOUT_FILE.write_map
 

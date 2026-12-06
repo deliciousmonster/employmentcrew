@@ -1,6 +1,6 @@
 [project]
 name = "employmentcrew"
-version = "0.16.0"
+version = "0.17.0"
 description = "A job-search crew: /employ under Claude Code, and a CrewAI crew from the same config."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -24,7 +24,7 @@ build-backend = "hatchling.build"
 packages = ["src/employmentcrew"]
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.42.0" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.43.0" }
 
 [tool.crewai]
 type = "crew"
@@ -59,7 +59,7 @@ command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline employ || true"
 # Block the end of a Lead's turn once while background work is in flight and no wake cron is armed (crewkit.wake).
 [[tool.crewkit.hooks]]
 event = "Stop"
-command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop employmentcrew --workspace facts/facts.yaml || true"
+command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop employmentcrew --workspace state/workspace.yaml || true"
 
 [[tool.crewkit.prerequisites]]
 name = "poppler (pdftotext, pdfinfo)"

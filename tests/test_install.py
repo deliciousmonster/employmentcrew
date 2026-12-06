@@ -13,8 +13,8 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-# The wake hook speaks only in a folder holding the fact bank, the path layout.yaml names for it.
-MARKER = yaml.safe_load((ROOT / "src/employmentcrew/config/layout.yaml").read_text())["paths"]["facts"]
+# The wake hook speaks only in a workspace: the folder holding its settings file.
+MARKER = "state/workspace.yaml"  # crewkit's: a workspace is the folder holding its settings file
 UV = os.environ.get("UV") or shutil.which("uv")  # the uv that launched us; the run extra puts an older one in .venv/bin
 
 
@@ -135,7 +135,7 @@ class Helpers(unittest.TestCase):
 class StopHook(unittest.TestCase):
     """C2: the crew declares crewkit's stop line and its wake hook, each once, in crewkit's form, and only in
     pyproject.toml; the wake hook names the console command its `wake check` cron runs, and `--workspace` scopes
-    it to sessions in a folder holding the fact bank, layout.yaml's `facts` (crewkit 0.20.2)."""
+    it to sessions in a workspace: a folder holding its settings file, state/workspace.yaml."""
 
     def test_c2_the_stop_hooks_in_crewkits_form_and_none_in_the_skill(self):
         import tomllib

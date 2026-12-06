@@ -4,7 +4,6 @@
 # their words, not the crew's commands. Paths are layout.yaml path names.
 
 title: Job search
-workspace: facts/facts.yaml
 
 providers:
   bank-questions:

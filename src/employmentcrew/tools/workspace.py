@@ -52,20 +52,13 @@ def folder_name(day: str, company: str, role: str) -> str:
     return re.sub(r"\s+", " ", f"{day} {company} - {role}".replace("/", "-").replace(":", "")).strip()
 
 
-def is_root(d: Path) -> bool:
-    return (d / FACTS).is_file() or (d / AGENTS).is_file() and "employmentcrew" in (d / AGENTS).read_text(errors="ignore")
-
-
 def root_of(path=None) -> Path:
-    """The workspace root a path names: the nearest folder at or above it in the layout, or the folder itself."""
-    p = Path(path).expanduser().resolve() if path else Path.cwd()
-    p = p.parent if p.is_file() else p
-    for d in [p, *p.parents]:
-        if is_root(d):
-            return d
-    if not p.is_dir():
-        raise NotADirectoryError(p)
-    return p
+    """The workspace a path names, by crewkit's lookup: the folder at or above it holding state/workspace.yaml, or
+    the folder itself."""
+    ws = spec().root_of(path)
+    if not ws.is_dir():
+        raise NotADirectoryError(ws)
+    return ws
 
 
 def resumes(ws: Path) -> list[str]:

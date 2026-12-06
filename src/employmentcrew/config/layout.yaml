@@ -141,16 +141,14 @@ onboard:
   # then the record is built from the base resume (`record import`), in a workspace with none yet
   after: [employmentcrew.tools.record:onboarded]
 
-# crewkit.rebuild: a folder is a started workspace once it holds a fact bank; `workspace resolve` reads these
+# crewkit.rebuild: a folder is a started workspace once it holds state/workspace.yaml; `workspace resolve` reads these
 # fields and adds the job search's own (file_prefix, base_resume, the resumes at the top).
 workspace:
-  marker: facts
   resolve:
     owner: facts:person.name
     target_title: facts:target.title
     voice_directive: settings:voice_directive
   describe: employmentcrew.tools.workspace:describe_extra
-  root_of: employmentcrew.tools.workspace:root_of
 
 # crewkit.questions (`employmentcrew questions ask|answer|file|withdraw|check`): what the crew still wants to know,
 # in the bank beside the facts each answer would fill; filed questions move to interviews/<date>.md.

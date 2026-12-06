@@ -103,7 +103,7 @@ def agent_file(c, role) -> str:
 
 def roles_file(c) -> str:
     parallel = {r: (s.get("claude_code") or {}).get("parallel", {}).get("max", 0) for r, s in c["crew"]["roles"].items()}
-    policy = json.loads(ck.role_policy(c["tools"], roles(c), c["layout"]["paths"]["facts"], command=COMMAND,
+    policy = json.loads(ck.role_policy(c["tools"], roles(c), c["layout"], command=COMMAND,
                                        source="src/employmentcrew/config/tools.yaml", parallel=parallel))
     # a role that archives through alert-mail alone may archive only the alerts `scouts filter` read (tools/guard.py)
     for name, role in roles(c).items():

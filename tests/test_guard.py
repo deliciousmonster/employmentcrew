@@ -43,8 +43,8 @@ class Guard(unittest.TestCase):
         self.assertIsNone(self.upload(letter))
 
     def test_mail_is_never_sent_from_a_workspace(self):
-        (self.tmp / "ws/facts").mkdir(parents=True)
-        (self.tmp / "ws/facts/facts.yaml").write_text("owner: x\n")
+        (self.tmp / "ws/state").mkdir(parents=True)
+        (self.tmp / "ws/state/workspace.yaml").write_text("vcs: {kind: none}\n")
         send = {"tool_name": "mcp__claude_ai_Gmail__send_message", "cwd": str(self.tmp / "ws/applications")}
         self.assertIn("never-list", guard.pre(send, POLICY))
         self.assertIsNone(guard.pre(send | {"cwd": str(self.tmp)}, POLICY))

@@ -1,4 +1,4 @@
-"""The fact bank's shape: `employmentcrew facts check [--ws W | --file F]`, the one word this crew adds to crewkit.questions
+"""The fact bank's shape: `employmentcrew questions check [--ws W | --file F]`, the one word this crew adds to crewkit.questions
 (its `facts` command, over the bank as the layout's `questions:` block names it). It prints one line a problem and exits
 1 when there is any: `person.name`, each role's id and company, each fact's id, text and source, every id once. The
 onboarding interview runs the same check on the bank it drafts, before the owner sees it.
@@ -110,7 +110,7 @@ def voice_check(ctx) -> list[str]:
 
 
 def check_command(argv: list[str], ws_of) -> int:
-    """`facts check [--ws W | --file F]` (layout `questions.commands.check`)."""
+    """`questions check [--ws W | --file F]` (layout `questions.commands.check`)."""
     opt = lambda k: argv[argv.index(k) + 1] if k in argv and argv.index(k) + 1 < len(argv) else None
     path = Path(opt("--file")) if opt("--file") else Path(ws_of(opt("--ws"))) / workspace.FACTS
     problems = check(yaml.safe_load(path.read_text()) or {})

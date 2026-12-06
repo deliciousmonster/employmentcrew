@@ -45,8 +45,6 @@ The owner's folder has one layout, declared in `src/employmentcrew/config/layout
 `resumes/`, `letters/`, `voice/`, `interviews/`, `applications/`, `evidence/`, `state/`,
 `journal/`, `context/` and `archive/`. A folder without a fact bank is started from
 `templates/workspace/` and onboarded from the resume it holds (`skills/employ/flows/onboard.md`).
-A workspace in the older `agents/employ/` layout is moved into this one by
-`employmentcrew workspace migrate --apply`, which records every move in `archive/migration-<date>.json`.
 
 ## Rebuilding a workspace
 
@@ -59,7 +57,7 @@ copied, and passes when every file has a rule and the second rebuild changes not
 
 Onboarding is an interview, `interviews/onboard.yaml`, and three prompts: the resume to start from and its text; the
 fact bank drafted from that text (by the agent relaying the interview, or a model in a terminal) and checked by
-`employmentcrew facts check`'s rules before the owner confirms it; the name, the email resumes carry, location, work
+`employmentcrew questions check`'s rules before the owner confirms it; the name, the email resumes carry, location, work
 authorization, the target title, the titles to look for and skip, where the work may be, the lowest fit score, how mail
 is read, the sectors, travel and the position they are building toward; then the base resume drafted from the bank
 and the voice and letters' key phrase drawn from its approved summary, each checked and confirmed. The answers live in
@@ -69,11 +67,10 @@ onboard a folder to the same bytes. `workspace onboard <folder>` writes them int
 from the base resume; `workspace extract <folder>` reads them back out of any folder.
 `workspace upgrade <folder>` brings a folder an older release built up to this one.
 
-`workspace`, `flow`, `upload`, `usage`, `facts` and `mail` are crewkit's commands (crewkit.rebuild, crewkit.flow,
-crewkit.upload, crewkit.usage, crewkit.questions, crewkit.mail), named in `crew.spec.yaml`. The few words that are the
-job search's own reach them through the layout's `commands:`: `workspace migrate` (the old agents/employ/ layout),
-`facts check` (the bank's shape) and `mail pull|check` (the inbox matcher over the mailbox). `src/employmentcrew/tools/`
-holds only the job search's code.
+`workspace`, `flow`, `upload`, `usage`, `questions` and `mail` are crewkit's commands (crewkit.rebuild, crewkit.flow,
+crewkit.upload, crewkit.usage, crewkit.questions, crewkit.mail), under crewkit's names as in every crew. The few words
+that are the job search's own reach them through the layout's `commands:`: `questions check` (the bank's shape) and
+`mail pull|check` (the inbox matcher over the mailbox). `src/employmentcrew/tools/` holds only the job search's code.
 
 ## The console
 
@@ -124,15 +121,14 @@ src/employmentcrew/
     crew.yaml              process, manager, inputs, and which knowledge each role inlines
     models.yaml            model tiers per provider and runtime
     tools.yaml             each capability, who holds it, and how it binds per runtime
-    layout.yaml            the owner's folder: its paths, its AGENTS.md map, the legacy moves
+    layout.yaml            the owner's folder: its paths and its AGENTS.md map
   tools/
     custom_tool.py         BuildResumeTool, AtsCheckTool and the ATS gate (the only CrewAI import)
     build_resume.py        resume.md to an ATS-safe PDF through headless Chrome
     ats_check.py           parse gates and fact gates against the owner's bank
     record.py              the record: import, check, render, regen, tailor, stamp
     scouts/                job-board readers, the filter, `company.py`; `python -m ...tools.scouts`
-    workspace.py           resolve, init and migrate the owner's folder
-    sdlc.py                `employmentcrew sdlc`: crewkit's agent SDLC on the owner's folder; init also maps it
+    workspace.py           resolve and init the owner's folder
     tracker.py inbox.py    applications/status.md from the log; the inbox matcher
     upload.py pangram.py   staging for Chrome uploads; the Pangram check's offline half
     guard.py               the PreToolUse hook: each role's reach (.claude/roles.json), no mail sent, no

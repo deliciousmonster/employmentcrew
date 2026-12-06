@@ -17,8 +17,6 @@ COMMANDS = {
     "ats_check": "employmentcrew.tools.ats_check",
     "build_resume": "employmentcrew.tools.build_resume",
     "outreach": "employmentcrew.tools.outreach",
-    "facts": "crewkit.questions",
-    "mail": "crewkit.mail",
     "brief": "employmentcrew.brief",
     "render": "employmentcrew.render:main",
     "path": "employmentcrew.main:path",

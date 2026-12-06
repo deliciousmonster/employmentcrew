@@ -2,7 +2,7 @@
 
 **Reads:** `<ws>/facts/facts.yaml`, `<ws>/profile/linkedin.md`, the owner's base resume,
 `<ws>/state/targets.yaml`, `<crew>/knowledge/voice.md` with `<ws>/voice/voice.md`, the bank's `questions:`
-(`employmentcrew facts questions --ws <ws>`), and every file in `<ws>/interviews/`, so nothing the owner already
+(`employmentcrew questions questions --ws <ws>`), and every file in `<ws>/interviews/`, so nothing the owner already
 answered, or still has waiting, is asked again.
 **Tools (lead):** `AskUserQuestion`.
 
@@ -31,7 +31,7 @@ question serves that position or the job search behind it.
    owner to answer in the console:
 
    ```bash
-   employmentcrew facts ask --ws <ws> --about <role id, or person.<field>, education, target, positioning, skills> --question "<one question>" --why "<what an answer adds>"
+   employmentcrew questions ask --ws <ws> --about <role id, or person.<field>, education, target, positioning, skills> --question "<one question>" --why "<what an answer adds>"
    ```
 
    One question per entry, about one thing: "How large was your team at Moxie?" and "What were your titles at
@@ -54,9 +54,9 @@ question serves that position or the job search behind it.
    - Use multiSelect only where answers can coexist (which AI workloads, which clouds).
 3. **Record each round before the next, and file what the owner answered in the console.** Each bank question
    with `state: answered` is the owner's words, verbatim; turn them into facts exactly as an answer given here,
-   then run `employmentcrew facts file --ws <ws> <id> --facts <fact ids>`, which moves the question and its answer
+   then run `employmentcrew questions file --ws <ws> <id> --facts <fact ids>`, which moves the question and its answer
    to `<ws>/interviews/<date>.md` with the facts it became. A question an answer here has made moot goes the same
-   way with `employmentcrew facts withdraw --ws <ws> <id> --why "<why>"`. For an answer given in this session: Write each confirmed answer into `facts.yaml` as a new
+   way with `employmentcrew questions withdraw --ws <ws> <id> --why "<why>"`. For an answer given in this session: Write each confirmed answer into `facts.yaml` as a new
    fact or an edit to one, with `source: answer-<date>` and keywords. Anything not yet true
    (planned, in progress) gets `status: planned` and a `note:` saying resumes may describe it
    only as work in progress. Append the round to `<ws>/interviews/<date>.md`: each question, the

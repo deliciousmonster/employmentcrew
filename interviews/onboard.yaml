@@ -1,5 +1,5 @@
 # Onboard (skills/employ/flows/onboard.md) as data. It starts from the resume in the folder: the owner picks it, its
-# text is read, and a model drafts the fact bank from that text alone (prompts/bank.md), which `employmentcrew facts
+# text is read, and a model drafts the fact bank from that text alone (prompts/bank.md), which `employmentcrew questions
 # check`'s rules must pass and the owner confirms before anything is written. Then it asks what only the owner can
 # say, each default what the drafted bank (or an existing bank) already says. Its output is the workspace's
 # state/onboard.yaml, with each answer's provenance in state/onboard.answers.yaml and each model reply in

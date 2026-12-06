@@ -128,12 +128,8 @@ spawning, briefing and continuing a role, and how far it may split, is in `rules
    moving the crewkit pin is a crew change: bump the tag, `uv lock`, run the tests, `employmentcrew
    install`, push. Never update mid-flow, and never without the owner's word.
 1. Resolve the workspace: `employmentcrew workspace resolve [<path>]`. Its
-   JSON gives `ws`, `exists`, `legacy`, `owner`, `file_prefix`, `target_title`, `base_resume`,
+   JSON gives `ws`, `exists`, `owner`, `file_prefix`, `target_title`, `base_resume`,
    `vcs` and the resume-like files at the top of the folder.
-   - `legacy` true: the workspace is still in the older `agents/employ/` layout. Show the owner
-     `employmentcrew workspace migrate [<path>]` (the moves it would make, by count, and the application
-     folders it merges), and on their word run it with `--apply`; it writes every move to
-     `archive/migration-<date>.json`. Then resolve again.
    - `exists` false: there is no workspace here. Say which folder you will set up, run
      `employmentcrew workspace init [<path>]`, which copies `<crew>/templates/workspace/` and the SDLC
      deliverables without overwriting anything, and run **Onboard** before any other flow. A flow that needs a fact bank waits for it.

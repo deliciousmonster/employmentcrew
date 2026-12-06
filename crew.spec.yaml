@@ -18,8 +18,6 @@ cli:
     ats_check: employmentcrew.tools.ats_check
     build_resume: employmentcrew.tools.build_resume
     outreach: employmentcrew.tools.outreach
-    facts: crewkit.questions                # crewkit's `questions`, under this word; `check` from questions.commands
-    mail: crewkit.mail                      # crewkit's; `pull` and `check` from the layout's mail.commands
     brief: employmentcrew.brief
     render: employmentcrew.render:main      # the role briefs, agents and roles.json
   run: employmentcrew.run:kickoff
@@ -671,10 +669,10 @@ config:
   layout:
     # The owner's folder: the one layout every workspace keeps, relative to its root, read over crewkit's base
     # (crewkit.layout.BASE: the map file, state, settings, decisions, journal, evidence, knowledge, archive and the SDLC
-    # deliverables' paths, the junk rules, and the rules for design/ and archive/). tools/workspace.py reads it and
-    # nothing else spells the paths out: `paths` are the names code uses, `map` is rendered into each workspace's
-    # AGENTS.md (between its <!-- map --> markers, by `workspace rebuild`, `sdlc init` and `migrate`), and `legacy` is
-    # the older layout `migrate` moves from. templates/workspace/ seeds a new folder with the files this names. The
+    # deliverables' paths, the build-output junk rules, and the rules for design/ and archive/). tools/workspace.py
+    # reads it and nothing else spells the paths out: `paths` are the names code uses, and `map` is rendered into each
+    # workspace's AGENTS.md (between its <!-- map --> markers, by `workspace rebuild` and `sdlc init`).
+    # templates/workspace/ seeds a new folder with the files this names. The
     # SDLC deliverables come from crewkit's templates, and their map rows from crewkit.sdlc.SDLC_MAP, after `map`;
     # `employmentcrew sdlc guide` has the process.
 
@@ -812,7 +810,7 @@ config:
       after: [employmentcrew.tools.record:onboarded]
 
     # crewkit.rebuild: a folder is a started workspace once it holds a fact bank; `workspace resolve` reads these
-    # fields and adds the job search's own (file_prefix, base_resume, the resumes at the top, legacy).
+    # fields and adds the job search's own (file_prefix, base_resume, the resumes at the top).
     workspace:
       marker: facts
       resolve:
@@ -820,11 +818,10 @@ config:
         target_title: facts:target.title
         voice_directive: settings:voice_directive
       describe: employmentcrew.tools.workspace:describe_extra
-      root_of: employmentcrew.tools.workspace:root_of   # a legacy agents/employ/ folder names the folder above it
-      commands: {migrate: 'employmentcrew.tools.workspace:migrate_command'}
+      root_of: employmentcrew.tools.workspace:root_of
 
-    # crewkit.questions (`employmentcrew facts ask|answer|file|withdraw`): what the crew still wants to know, in the
-    # bank beside the facts each answer would fill; filed questions move to interviews/<date>.md.
+    # crewkit.questions (`employmentcrew questions ask|answer|file|withdraw|check`): what the crew still wants to know,
+    # in the bank beside the facts each answer would fill; filed questions move to interviews/<date>.md.
     questions:
       store: facts
       archive: interviews
@@ -839,24 +836,6 @@ config:
     mail:
       commands: {pull: 'employmentcrew.tools.inbox:MAIL_PULL', check: 'employmentcrew.tools.inbox:MAIL_CHECK'}
 
-    # The layout before 2026-10-27: everything in agents/employ/, the sent PDFs in dated folders at the
-    # root, the base PDFs in Base/, the tracker in agents/status.md. `migrate` names each old entry here.
-    legacy:
-      root: agents/employ
-      moves:
-        facts.yaml: facts
-        targets.yaml: targets
-        state.md: state
-        workspace.yaml: settings
-        voice.md: voice
-        record: record
-        profile: profile
-        resumes: resumes
-        letters: letters
-        interviews: interviews
-        journal: journal
-        context: context
-        applications: applications
   ui:
     # The console: `employmentcrew console` serves this page over one workspace (crewkit.console, crewkit's
     # docs/console.md). Every label here is read by the owner, who may never have opened a terminal: write them in

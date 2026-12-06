@@ -24,7 +24,7 @@ its three prompts (`interviews/prompts/bank.md`, `base_resume.md`, `voice.md`) a
    - `"kind": "draft"`: its `prompt` is the brief and everything it may draw on. Write what it asks yourself and
      give it with `answer <id> -` on stdin. Draft only what the sources say: every figure as written, never work
      authorization, sponsorship, clearance, travel, salary or EEO answers. The engine runs the question's check
-     (`facts check`'s rules on the bank; every resume figure in a fact; each key phrase citing the bank's facts) and
+     (`questions check`'s rules on the bank; every resume figure in a fact; each key phrase citing the bank's facts) and
      prints any problem; fix it and answer again.
    - `"kind": "confirm"`: show the owner the checked draft (`draft`), summarized for the bank and whole for the
      resume and the voice, and ask whether it is right. On yes, `answer <id> --accept`; on a correction, `answer <id>
@@ -35,12 +35,12 @@ its three prompts (`interviews/prompts/bank.md`, `base_resume.md`, `voice.md`) a
    `record/letters.yaml`, then builds `record/` from the base resume. The answers stay in `state/onboard.yaml`, their
    provenance in `state/onboard.answers.yaml` and each draft in `state/onboard.replies.yaml`, so the same resume and
    the same answers onboard a folder to the same bytes, and a re-run asks only what changed. Run `employmentcrew
-   facts check --ws <ws>` after any hand edit to the bank.
+   questions check --ws <ws>` after any hand edit to the bank.
 3. **Hand off what the owner does themselves.** When the mail answer is `imap`, run `employmentcrew mail setup --ws
    <ws> --address <address>`: the owner types the app password into the macOS dialog it opens (or the console's
    **Connect email** form). Never ask for a password, or type one. When they asked for LinkedIn to be read, run
    **Profile sync** step 1. What only the owner can answer and the person in the session can't goes into the bank
-   as questions (`employmentcrew facts ask`), never into the SDLC `interview.md`.
+   as questions (`employmentcrew questions ask`), never into the SDLC `interview.md`.
 4. **Close.** Write `<ws>/state/state.md` (what the bank holds, what is still unconfirmed, what is next) and
    `<ws>/journal/<date>.md`. Then offer the next flow: **Scout**, whose first run surveys the sources and companies
    to read; **Resume** to build the base resume's PDF; **Interview** when the bank is thin.

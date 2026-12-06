@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def cli(*argv) -> int:
-    """`employmentcrew facts ...`, through the crew's command table: crewkit.questions with the layout's words."""
-    return app.run("employmentcrew", "facts", "crewkit.questions", list(argv), root=ROOT)
+    """`employmentcrew questions ...`, through the crew's command table: crewkit.questions with the layout's words."""
+    return app.run("employmentcrew", "questions", "crewkit.questions", list(argv), root=ROOT)
 
 
 class facts:  # the bank's questions are crewkit.questions over the layout's store; check is the crew's own

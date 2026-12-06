@@ -210,53 +210,6 @@ class Sdlc(unittest.TestCase):
             self.assertFalse((Path(live) / "brief.md").exists(), "an existing workspace adopts it by `sdlc init`")
 
 
-class Migrate(unittest.TestCase):
-    def test_an_agents_employ_workspace_moves_into_the_layout_and_the_log_follows(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            old = root / "agents/employ"
-            for rel, text in {"facts.yaml": "person: {name: Alex Example}\n", "targets.yaml": "queries: [cto]\n",
-                              "state.md": "s", "workspace.yaml": "vcs: {kind: drive}\n", "voice.md": "v",
-                              "facts-prose.yaml": "draft", "record/history.yaml": "positions: []\n",
-                              "record/retired-2026-10-24/history.yaml": "old", "evidence-2026-10-20/a.jsonl": "{}\n",
-                              "applications/_scout/2026-10-20.md": "scores",
-                              "applications/2026-10-20-acme-field-cto/posting.md": "p",
-                              "applications/2026-10-21-beta-cto/posting.md": "q"}.items():
-                (old / rel).parent.mkdir(parents=True, exist_ok=True)
-                (old / rel).write_text(text)
-            (old / "applications/log.json").write_text(json.dumps([
-                {"date": "2026-10-20", "company": "Acme", "role": "Field CTO",
-                 "folder": "applications/2026-10-20-acme-field-cto", "pdf": "2026-10-20 Acme - Field CTO/R.pdf"},
-                {"date": "2026-10-21", "company": "Beta", "role": "CTO: Platform", "folder": "applications/2026-10-21-beta-cto"}]))
-            (root / "2026-10-20 Acme - Field CTO").mkdir()
-            (root / "2026-10-20 Acme - Field CTO/R.pdf").write_bytes(b"%PDF")
-            (root / "agents/status.md").write_text("t")
-            self.assertTrue(workspace.describe(root)["legacy"])
-            dry = workspace.migrate(root)
-            self.assertTrue((old / "facts.yaml").exists(), "a dry run moves nothing")
-            self.assertEqual(dry["folders"]["2026-10-21-beta-cto"], "2026-10-21 Beta - CTO Platform")
-            workspace.migrate(root, apply=True)
-            for rel in ("facts/facts.yaml", "state/targets.yaml", "state/state.md", "state/workspace.yaml",
-                        "voice/voice.md", "record/history.yaml", "evidence/2026-10-20/a.jsonl",
-                        "applications/scout/2026-10-20.md", "applications/2026-10-20 Acme - Field CTO/posting.md",
-                        "applications/2026-10-20 Acme - Field CTO/R.pdf", "applications/2026-10-21 Beta - CTO Platform/posting.md",
-                        "applications/status.md", "archive/facts-prose.yaml", "archive/record-retired-2026-10-24/history.yaml",
-                        "AGENTS.md", "CLAUDE.md"):
-                self.assertTrue((root / rel).exists(), rel)
-            self.assertFalse((root / "agents").exists())
-            self.assertFalse((root / "2026-10-20 Acme - Field CTO").exists())
-            log = json.loads((root / "applications/log.json").read_text())
-            self.assertEqual(log[0]["folder"], "applications/2026-10-20 Acme - Field CTO")
-            self.assertEqual(log[0]["pdf"], "applications/2026-10-20 Acme - Field CTO/R.pdf")
-            self.assertEqual(log[1]["folder"], "applications/2026-10-21 Beta - CTO Platform")
-            manifest = json.loads(next((root / "archive").glob("migration-*.json")).read_text())
-            self.assertIn(["agents/employ/facts.yaml", "facts/facts.yaml"], manifest["moves"])
-            info = workspace.describe(root)
-            self.assertTrue(info["exists"])
-            self.assertFalse(info["legacy"])
-            self.assertEqual(workspace.migrate(root)["moves"], 0)
-
-
 @unittest.skipUnless(HAVE_CREWAI and shutil.which("pdftotext") and have_chrome(), "needs the run extra, pdftotext and Chrome")
 class Gate(unittest.TestCase):
     def test_the_base_resume_passes_and_an_unsourced_figure_fails(self):

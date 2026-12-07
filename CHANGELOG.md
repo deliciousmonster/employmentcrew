@@ -3,6 +3,13 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.25.0 (2026-12-07)
+
+- crewkit 0.53.0: shallow sparse git sources, `knowledge sync` rewrites the outline and the list, a command run
+  through a launcher is held by the rule on what it launches, and `credentials exec` gives a command its key.
+- Onboarding asks about version control (`vcs`), and its `credentials` answer may name what a file holds and the
+  variable it is given as.
+
 ## 0.24.1 (2026-12-07)
 
 - `employmentcrew knowledge outline` indexes every source, each page and section linked to the original, and the ingest guide's notes link each key point there. On crewkit 0.52.0.

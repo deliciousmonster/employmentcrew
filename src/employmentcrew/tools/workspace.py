@@ -24,7 +24,7 @@ from crewkit.sdlc import DELIVERABLES
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE = ROOT / "templates" / "workspace"
 # config/layout.yaml over crewkit's base (crewkit.layout.BASE), as `employmentcrew workspace rebuild` reads it; its map
-# is the layout's rows, then crewkit's SDLC deliverables (brief.md, interview.md, requirements.md, design/, development.md)
+# is the layout's rows, then crewkit's SDLC deliverables in sdlc/
 LAYOUT_FILE = rebuild.crew_spec(ROOT, "employmentcrew").layout
 LAYOUT = LAYOUT_FILE.data
 RESUME_TYPES = {".pdf", ".docx", ".doc", ".md", ".txt", ".rtf"}

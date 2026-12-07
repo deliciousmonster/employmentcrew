@@ -37,7 +37,7 @@ question serves that position or the job search behind it.
    One question per entry, about one thing: "How large was your team at Moxie?" and "What were your titles at
    Moxie?" are two entries, never one question with six parts. Write it to the owner in the second person, in
    words they'd use, and put what a yes changes in `--why`. A career question never goes in the SDLC
-   `interview.md` at the workspace root: that file holds questions about the search itself (its brief and
+   `sdlc/interview.md`: that file holds questions about the search itself (its brief and
    requirements), and an open entry there holds the whole search at the interview stage. With the owner in the
    session, ask in rounds:
  Each round is one AskUserQuestion call with up to four questions, the

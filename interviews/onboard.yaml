@@ -18,7 +18,7 @@ questions:
     other: true
     ask: Which resume should the crew start from?
     why: The fact bank is drafted from it, and nothing else.
-    options: {fn: files_at, args: {types: [.pdf, .docx, .md, .txt], exclude: &not-resumes [AGENTS.md, CLAUDE.md, README.md, brief.md, interview.md, requirements.md, development.md]}}
+    options: {fn: files_at, args: {types: [.pdf, .docx, .md, .txt], exclude: &not-resumes [AGENTS.md, CLAUDE.md, README.md]}}
     default: {fn: newest_at, args: {types: [.pdf, .docx, .md, .txt], exclude: *not-resumes}}
     when: {fn: employmentcrew.tools.workspace:needs_bank}
 

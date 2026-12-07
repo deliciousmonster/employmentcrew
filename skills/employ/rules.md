@@ -88,7 +88,7 @@ finishes sooner, so a job that doesn't divide evenly runs as one copy. Chrome wo
 
 ## The agent SDLC
 
-The workspace keeps crewkit's five deliverables at its root, mapped in its `AGENTS.md`: `brief.md`,
+The workspace keeps crewkit's five deliverables in `sdlc/`, mapped in its `AGENTS.md`: `brief.md`,
 `interview.md`, `requirements.md`, `design/` and `development.md`. `employmentcrew sdlc guide` prints the
 process.
 

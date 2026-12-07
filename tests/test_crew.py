@@ -182,16 +182,16 @@ class Sdlc(unittest.TestCase):
             agents = Path(tmp) / "AGENTS.md"
             agents.write_text("# Acme search\n\n" + workspace.MAP_OPEN + "\n| old |\n" + workspace.MAP_CLOSE + "\n\ntail\n")
             before = self.files(tmp)
-            self.assertIn("no brief.md", self.run_sdlc("--ws", tmp, "status").stdout)
+            self.assertIn("no sdlc/brief.md", self.run_sdlc("--ws", tmp, "status").stdout)
             out = self.run_sdlc("--ws", tmp, "init")
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("map: ", out.stdout)
             after = self.files(tmp)
-            self.assertEqual(set(after) - set(before), set(DELIVERABLES))
+            self.assertEqual(set(after) - set(before), {f"sdlc/{rel}" for rel in DELIVERABLES})
             self.assertEqual({k: v for k, v in after.items() if k in before and k != "AGENTS.md"},
                              {k: v for k, v in before.items() if k != "AGENTS.md"})
             self.assertEqual(agents.read_text(), "# Acme search\n\n" + workspace.render_map() + "\n\ntail\n")
-            for rel in ("brief.md", "interview.md", "requirements.md", "design/", "development.md"):
+            for rel in ("sdlc/brief.md", "sdlc/interview.md", "sdlc/requirements.md", "sdlc/design/", "sdlc/development.md"):
                 self.assertIn(f"\n- `{rel}`: ", agents.read_text())
             self.assertIn("stage brief", self.run_sdlc("--ws", tmp, "status").stdout)
             self.assertEqual(workspace.describe(Path(tmp))["resumes"], workspace.describe(WS)["resumes"])
@@ -203,11 +203,11 @@ class Sdlc(unittest.TestCase):
     def test_workspace_init_scaffolds_only_a_new_folder(self):
         with tempfile.TemporaryDirectory() as new, tempfile.TemporaryDirectory() as live:
             workspace.init(Path(new))
-            self.assertTrue((Path(new) / "requirements.md").is_file())
-            self.assertTrue((Path(new) / "design/index.md").is_file())
+            self.assertTrue((Path(new) / "sdlc/requirements.md").is_file())
+            self.assertTrue((Path(new) / "sdlc/design/index.md").is_file())
             shutil.copytree(WS, live, dirs_exist_ok=True)
             workspace.init(Path(live))
-            self.assertFalse((Path(live) / "brief.md").exists(), "an existing workspace adopts it by `sdlc init`")
+            self.assertFalse((Path(live) / "sdlc/brief.md").exists(), "an existing workspace adopts it by `sdlc init`")
 
 
 @unittest.skipUnless(HAVE_CREWAI and shutil.which("pdftotext") and have_chrome(), "needs the run extra, pdftotext and Chrome")

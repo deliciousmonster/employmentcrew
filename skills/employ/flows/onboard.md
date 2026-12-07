@@ -40,7 +40,7 @@ its three prompts (`interviews/prompts/bank.md`, `base_resume.md`, `voice.md`) a
    <ws> --address <address>`: the owner types the app password into the macOS dialog it opens (or the console's
    **Connect email** form). Never ask for a password, or type one. When they asked for LinkedIn to be read, run
    **Profile sync** step 1. What only the owner can answer and the person in the session can't goes into the bank
-   as questions (`employmentcrew questions ask`), never into the SDLC `interview.md`.
+   as questions (`employmentcrew questions ask`), never into `sdlc/interview.md`.
 4. **Close.** Write `<ws>/state/state.md` (what the bank holds, what is still unconfirmed, what is next) and
    `<ws>/journal/<date>.md`. Then offer the next flow: **Scout**, whose first run surveys the sources and companies
    to read; **Resume** to build the base resume's PDF; **Interview** when the bank is thin.

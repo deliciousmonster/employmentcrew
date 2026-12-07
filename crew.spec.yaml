@@ -668,8 +668,8 @@ config:
         prefix: "anthropic/"
   layout:
     # The owner's folder: the one layout every workspace keeps, relative to its root, read over crewkit's base
-    # (crewkit.layout.BASE: the map file, state, settings, decisions, journal, evidence, knowledge, archive and the SDLC
-    # deliverables' paths, the build-output junk rules, and the rules for design/ and archive/). tools/workspace.py
+    # (crewkit.layout.BASE: the map file, state, settings, decisions, journal, evidence, knowledge, archive and sdlc/
+    # paths, the build-output junk rules, and the rules for sdlc/ and archive/). tools/workspace.py
     # reads it and nothing else spells the paths out: `paths` are the names code uses, and `map` is rendered into each
     # workspace's AGENTS.md (between its <!-- map --> markers, by `workspace rebuild` and `sdlc init`).
     # templates/workspace/ seeds a new folder with the files this names. The

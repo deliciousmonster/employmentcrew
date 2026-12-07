@@ -177,3 +177,10 @@ questions:
     ask: Where does this search's background (notes, write-ups, a portfolio) already live? Folders, git repositories or documentation sites; none is fine.
     why: Each becomes a knowledge source of this workspace (`employmentcrew knowledge --ws <ws> list`), read and kept current, apart from what the crew knows of its domain.
     default: {fn: found_sources}
+
+  - id: credentials
+    fills: credentials
+    type: list
+    ask: Where do you keep keys or credentials the crew may use but must never read? Files or folders, like ~/.ssh/ or a project's .env; none is fine.
+    why: Each is named in state/workspace.yaml (`employmentcrew credentials --ws <ws> list`). The guard refuses any agent that would read one, and crewkit uses one only where a knowledge source names it.
+    default: []

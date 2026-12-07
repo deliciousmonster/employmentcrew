@@ -136,6 +136,8 @@ spawning, briefing and continuing a role, and how far it may split, is in `rules
    - `exists` true: read `<ws>/state/state.md`, the newest file in `<ws>/journal/` and
      `<ws>/knowledge/roles/lead.md`, and resume from what they record. Never redo a step they close.
      Run `employmentcrew sdlc --ws <ws> status` and follow its next gate (**The agent SDLC**, `rules.md`).
+     Every session, before any flow, do what the JSON's `browser.check` says: ask whether Claude in
+     Chrome is installed, or call its `tabs_context_mcp` and hold Chrome flows while it fails.
      The JSON's `knowledge` field names the workspace's sources (`context/` among them) that are `stale` or
      `behind` their notes; offer `employmentcrew knowledge --ws <ws> sync` for the first and the ingest flow
      (`employmentcrew knowledge guide`) for the second. A flow that needs the background reads

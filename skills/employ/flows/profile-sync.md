@@ -53,6 +53,9 @@ edit `linkedin.md` by hand. With no `record/` yet, run `employmentcrew record im
    from what you expect, stop and tell the owner. Stamp the published bullets and narratives
    (`employmentcrew record stamp <id> ...`), update `last_matched` in `record/profile.yaml`, regenerate, copy
    `linkedin.md` to `linkedin.live.md` once every field matches, and journal the fields published. If nothing differs anywhere, say so and stop.
+5. **Refresh the source.** The profile is the workspace's primary knowledge source (`knowledge/sources.yaml`, read
+   from `linkedin.live.md`): run `employmentcrew knowledge --ws <ws> sync linkedin` once `linkedin.live.md` is
+   current, whether this run published or only read.
 
 LinkedIn's quirks:
 - Description and headline boxes are DIVs, so `form_input` fails on them. Click the box, press

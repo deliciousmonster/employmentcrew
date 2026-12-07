@@ -520,6 +520,27 @@ def link_facts(text: str, facts: list) -> list:
     return [f["id"] for f in facts if figs & _figures(f.get("text", ""))]
 
 
+LINKEDIN = {"name": "linkedin", "via": "profile-sync", "copy": "profile/linkedin.live.md"}
+
+
+def linkedin_source(ws: Path, answers: dict | None = None) -> list[str]:
+    """After `workspace onboard` (layout `onboard.after`): the owner's LinkedIn profile (facts' person.linkedin) is the
+    workspace's primary knowledge source, read in their Chrome by Profile sync into profile/linkedin.live.md."""
+    from crewkit import knowledge
+
+    ws = Path(ws)
+    facts = ws / "facts/facts.yaml"
+    person = ((yaml.safe_load(facts.read_text()) or {}).get("person") or {}) if facts.is_file() else {}
+    url = str(person.get("linkedin") or "").strip()
+    kdir = ws / "knowledge"
+    if not url or any(s.get("name") == LINKEDIN["name"] for s in knowledge.load(kdir)):
+        return []
+    url = url if url.startswith("http") else "https://www." + url.removeprefix("www.").lstrip("/")
+    knowledge.declare(ws, kdir, url.rstrip("/") + "/", name=LINKEDIN["name"], kind="web", via=LINKEDIN["via"],
+                      copy=LINKEDIN["copy"], first=True)
+    return ["declared the LinkedIn profile as the workspace's primary knowledge source"]
+
+
 def onboarded(ws: Path, answers: dict) -> list[str]:
     """After `workspace onboard` (layout `onboard.after`): file the resume onboarding started from under context/, so
     the workspace's top holds only its map and folders, then build record/ from the base resume onboarding wrote, once,

@@ -44,7 +44,7 @@ map:
   journal/<date>.md:
     holds: "What each session did, appended as it happens."
   knowledge/:
-    holds: "Durable notes about this search, one fact a file. `INDEX.md` says what each role loads; `roles/<role>.md` is each role's slice: the rulings and notes that bind it."
+    holds: "Durable notes about this search, one fact a file. `INDEX.md` says what each role loads; `roles/<role>.md` is each role's slice: the rulings and notes that bind it. `sources.yaml` declares the search's knowledge sources (the owner's LinkedIn profile first, then `context/`) and `sources.md` lists the notes drawn from them, each source's under `knowledge/<source>/`."
   facts/facts.yaml:
     holds: "The fact bank: every role, date, title, figure and claim, each with its source. The only input to any resume, letter, form answer or LinkedIn field. Its `questions:` are what the crew still wants to know from the owner, each beside the role or field it would fill; no resume reads them, and a filed answer moves to interviews/<date>.md."
   record/:
@@ -137,7 +137,7 @@ onboard:
     record/letters.yaml:
       phrases: voice.phrases
   # then the record is built from the base resume (`record import`), in a workspace with none yet
-  after: [employmentcrew.tools.record:onboarded]
+  after: [employmentcrew.tools.record:onboarded, employmentcrew.tools.record:linkedin_source]
 
 # crewkit.rebuild: a folder is a started workspace once it holds state/workspace.yaml; `workspace resolve` reads these
 # fields and adds the job search's own (file_prefix, base_resume, the resumes at the top).

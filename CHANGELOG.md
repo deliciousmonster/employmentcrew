@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.22.0 (2026-12-07)
+
+- The owner's LinkedIn profile is each workspace's primary knowledge source: onboarding declares it (`record.linkedin_source`) as a web source Profile sync fetches into `profile/linkedin.live.md`, and Profile sync ends with `knowledge sync linkedin`. The map and `knowledge/INDEX.md` name `sources.yaml` and `sources.md`. On crewkit 0.48.1.
+
 ## 0.21.0 (2026-12-07)
 
 - The Lead reads `knowledge` from `workspace resolve` and offers `employmentcrew knowledge sync` for a stale source and the ingest flow (`employmentcrew knowledge guide`) for one its notes are behind; a flow that needs the background reads `knowledge/sources.md` first. On crewkit 0.47.0.

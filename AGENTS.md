@@ -34,7 +34,8 @@ reachable; both repositories are public. Don't work around a failed fetch. Remov
 
 - `crew.spec.yaml`: the one source. `src/employmentcrew/config/`, `main.py`, `guard.py`, the `[tool.crewkit]`
   tables and `tests/test_contract.py` are generated from it; edit the spec, then `uv run crewkit spec generate .`.
-- `skills/employ/`: the Lead's rules (`SKILL.md`, `rules.md`) and one file per flow; `roles/` is rendered.
+- `skills/employ/`: the Lead's rules (`SKILL.md`, `rules.md`) and one file per flow; `roles/` and the crewkit block in
+  `rules.md` are rendered.
 - `src/employmentcrew/tools/`: the job search's own code; `render.py` writes `.claude/agents/` and
   `.claude/roles.json`.
 - `knowledge/`: the voice and the catalog of sources, read by both runtimes.

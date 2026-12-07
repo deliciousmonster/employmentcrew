@@ -96,7 +96,7 @@ class Render(unittest.TestCase):
     def test_every_brief_and_agent_file_opens_with_the_primary_edicts(self):
         edict = "1. Never add Claude attribution of any kind (Co-Authored-By,"
         for path, text in render.render().items():
-            if path.endswith(".md"):
+            if path.endswith(".md") and path.startswith((render.AGENTS, render.BRIEFS)):
                 body = text.split("\n---\n", 1)[1] if path.startswith(render.AGENTS) else text
                 first = next(l for l in body.splitlines() if l.strip() and not l.startswith("<!--"))
                 self.assertEqual(first, "## Primary edicts", path)

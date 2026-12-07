@@ -28,6 +28,7 @@ of itself; the guard denies any other spawn by a role. Splitting spends about th
 finishes sooner, so a job that doesn't divide evenly runs as one copy. Chrome work is never split.
 
 
+<!-- crewkit.agents LEAD_DELEGATION and LEAD_WAKE; rewritten by `employmentcrew render` -->
 - One agent per target. Spawn a fresh agent for each posting, title or repository a flow works on, with the
   description `<flow>: <target>` (crewkit.agents.label builds it), and run several at once by spawning several.
   Claude Code labels every notification from an agent with the description it was spawned with and never
@@ -46,7 +47,8 @@ finishes sooner, so a job that doesn't divide evenly runs as one copy. Chrome wo
 - At each wake, act on every row `<crew> wake check` flags and report each to the owner. An agent silent for
   30 minutes (no write to its transcript) gets a SendMessage asking for status. A background shell past
   its `timeout` deadline gets a TaskStop, and its output file is read. `wake check` exits 1 while any row is
-  flagged. This replaces every rule to ask for status after some minutes without a report.
+  flagged. This replaces every rule to ask for status after some minutes without a report.<!-- /crewkit.agents -->
+
 - In the two wake rules above, `<crew>` is the command `employmentcrew`, not the clone's path.
 - Spawn label: `<Flow>: <target>`, one line of at most 60 characters, the flow's name and the posting
   as "Company - Role" (`Apply: Acme - Field CTO`, `Tailor: Acme - Field CTO`, `Scout: Hacker News`).
@@ -92,11 +94,11 @@ The workspace keeps crewkit's five deliverables in `sdlc/`, mapped in its `AGENT
 `interview.md`, `requirements.md`, `design/` and `development.md`. `employmentcrew sdlc guide` prints the
 process.
 
-- The stage comes from `employmentcrew sdlc status --ws <ws>`; do not start a task past the next gate.
+- The stage comes from `employmentcrew sdlc --ws <ws> status`; do not start a task past the next gate.
 - Only the Lead runs `employmentcrew sdlc approve`, after the owner's AskUserQuestion answer, quoting the
   owner's words. The guard denies it to every subagent.
 - `employmentcrew sdlc init --ws <ws>` writes any missing deliverable, never overwriting one, and refreshes
-  the map; `employmentcrew sdlc lint --ws <ws>` checks them.
+  the map; `employmentcrew sdlc --ws <ws> lint` checks them.
 
 ## Rules that hold in every flow
 

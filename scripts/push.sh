@@ -1,5 +1,5 @@
 #!/bin/sh
-# MAINTAINER ONLY (see MAINTAINING.md). Refuses unless gh holds a login for deliciousmonster; anyone
+# MAINTAINER ONLY (README.md, Development). Refuses unless gh holds a login for deliciousmonster; anyone
 # else pushes through their own fork or branch workflow.
 # Push this repository as deliciousmonster, whatever gh account is active. The token goes into the
 # environment of the push alone and is never printed.
@@ -7,7 +7,7 @@ set -eu
 ACCOUNT=deliciousmonster
 REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
 
-GH_TOKEN=$(gh auth token --user "$ACCOUNT") || { echo "push.sh: maintainer only; gh has no login for $ACCOUNT (see MAINTAINING.md)" >&2; exit 2; }
+GH_TOKEN=$(gh auth token --user "$ACCOUNT") || { echo "push.sh: maintainer only; gh has no login for $ACCOUNT (README.md, Development)" >&2; exit 2; }
 export GH_TOKEN
 
 who=$(gh api user --jq .login)

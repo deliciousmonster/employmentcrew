@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.19.2 (2026-12-07)
+
+- crewkit's Lead rules are rendered into a marked block in skills/employ/rules.md instead of pasted; the sdlc commands name --ws before the subcommand, as the CLI requires; scripts/push.sh no longer points at the removed MAINTAINING.md. On crewkit 0.45.2.
+
 ## 0.19.1 (2026-12-07)
 
 - The README and docs revised for length and plainness, with no fact or command changed; on crewkit 0.45.1.

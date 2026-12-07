@@ -113,11 +113,27 @@ def roles_file(c) -> str:
     return json.dumps(policy, indent=1, ensure_ascii=False) + "\n"
 
 
+LEAD_RULES = ROOT / "skills/employ/rules.md"
+LEAD_OPEN = "<!-- crewkit.agents LEAD_DELEGATION and LEAD_WAKE; rewritten by `employmentcrew render` -->"
+LEAD_CLOSE = "<!-- /crewkit.agents -->"
+
+
+def rules_file() -> str:
+    """skills/employ/rules.md with crewkit's rules for the Lead written between its markers, so they're never copied
+    by hand and move with the crewkit pin."""
+    text = LEAD_RULES.read_text()
+    head, _, rest = text.partition(LEAD_OPEN + "\n")
+    _, _, tail = rest.partition(LEAD_CLOSE)
+    if not rest or not tail:
+        raise SystemExit(f"{LEAD_RULES}: no {LEAD_OPEN} ... {LEAD_CLOSE} block")
+    return f"{head}{LEAD_OPEN}\n{kit.LEAD_DELEGATION}\n{kit.LEAD_WAKE}{LEAD_CLOSE}{tail}"
+
+
 def render(c=None) -> dict:
     c = c or load()
     files = {f"{AGENTS}/{name}.md": agent_file(c, role) for name, role in roles(c).items()}
     files |= {f"{BRIEFS}/{kit.kebab(role)}.md": brief_file(c, role) for role in roles(c).values()}
-    return files | {".claude/roles.json": roles_file(c)}
+    return files | {".claude/roles.json": roles_file(c), "skills/employ/rules.md": rules_file()}
 
 
 def lint_flows(c=None) -> list:

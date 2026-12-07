@@ -7,4 +7,4 @@ Open `https://my.greenhouse.io/applications`, read every application with its st
 `<ws>/evidence/<date>/greenhouse-applications.md`, update `log.json`, and report in a short table:
 company, role, applied date, status, and the next step if there is one. Journal the changes and
 update `state.md`. Close the report with the SDLC stage and next gate from
-`employmentcrew sdlc status --ws <ws>`.
+`employmentcrew sdlc --ws <ws> status`.

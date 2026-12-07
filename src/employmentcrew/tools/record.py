@@ -521,13 +521,19 @@ def link_facts(text: str, facts: list) -> list:
 
 
 def onboarded(ws: Path, answers: dict) -> list[str]:
-    """After `workspace onboard` (layout `onboard.after`): build record/ from the base resume onboarding wrote, once,
+    """After `workspace onboard` (layout `onboard.after`): file the resume onboarding started from under context/, so
+    the workspace's top holds only its map and folders, then build record/ from the base resume onboarding wrote, once,
     in a workspace that has no record yet."""
-    ws = Path(ws)
+    ws, out = Path(ws), []
+    start = ((answers or {}).get("resume") or {}).get("file")
+    if start and "/" not in str(start) and (ws / start).is_file():
+        (ws / "context").mkdir(exist_ok=True)
+        (ws / start).rename(ws / "context" / start)
+        out.append(f"filed the starting resume as context/{start}")
     if (ws / "record/history.yaml").exists() or not list((ws / "resumes/base").glob("*.md")):
-        return []
+        return out
     done = import_record(ws)
-    return [f"built record/ from the base resume: {json.dumps(done, sort_keys=True)}"]
+    return [*out, f"built record/ from the base resume: {json.dumps(done, sort_keys=True)}"]
 
 
 def import_record(ws: Path) -> dict:

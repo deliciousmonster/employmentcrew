@@ -1,37 +1,6 @@
-# Maintaining employmentcrew
+# Scout sources
 
-For the maintainer (deliciousmonster) only. Nothing here is needed to install or use the crew, and
-the shipped skill does not mention it.
-
-## Pushing
-
-- Push with `scripts/push.sh`, never a bare `git push`. It takes deliciousmonster's token for that
-  one command and checks the account, that `origin` is
-  `https://github.com/deliciousmonster/employmentcrew.git`, and that the repository is public or private. It
-  refuses to run when `gh` has no login for deliciousmonster.
-- The machine's active `gh` login may be another persona (helpfulsoftwarecrew), which is why the
-  script exists.
-- Commits use the author
-  `helpfulsoftwarecrew <328022287+helpfulsoftwarecrew@users.noreply.github.com>`, set per command
-  with `-c user.name= -c user.email=`, with no Co-Authored-By line or session trailer. That is the
-  author only; the push still acts as deliciousmonster through `scripts/push.sh`. Never add another
-  remote. The repository is public (owner, 2026-12-04).
-
-## Crew changes
-
-A change to the crew itself (skill, flows, config, tools, templates) that is tested and working is
-committed and pushed with `scripts/push.sh` the same turn, no approval needed. Tested means
-`uv run python -m unittest discover -s tests` passes; it builds and checks the fixture workspace's
-base resume under `tests/fixtures/`. A failure stops the push. This covers the crew's own repository
-only, never an outward act such as a LinkedIn edit or an application, which still need the owner's
-approval.
-
-## Releases
-
-crewkit is pinned in `pyproject.toml` under `[tool.uv.sources]` to a git tag of
-`deliciousmonster/crewkit`. Bump the tag, run `uv lock`, run the tests, then push.
-
-## Scout sources
+What the scouts read, how each source is tested, and the sources left out.
 
 `knowledge/catalog.yaml` is the crew's list of what it can read: per-ATS
 mechanics and the cross-company and Chrome sources with their recipes. Companies, with their boards

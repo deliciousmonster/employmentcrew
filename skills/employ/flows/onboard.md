@@ -32,7 +32,8 @@ its three prompts (`interviews/prompts/bank.md`, `base_resume.md`, `voice.md`) a
    - With no resume in the folder, ask the owner for a path (answer `resume` with it).
 2. **Write it.** `employmentcrew workspace onboard <ws>` writes every answer into `facts/facts.yaml` (the template's
    comments kept), `state/targets.yaml`, `state/workspace.yaml`, `resumes/base/<title>.md`, `voice/voice.md` and
-   `record/letters.yaml`, then builds `record/` from the base resume. The answers stay in `state/onboard.yaml`, their
+   `record/letters.yaml`, files the resume it started from under `context/`, then builds `record/` from the base
+   resume. The answers stay in `state/onboard.yaml`, their
    provenance in `state/onboard.answers.yaml` and each draft in `state/onboard.replies.yaml`, so the same resume and
    the same answers onboard a folder to the same bytes, and a re-run asks only what changed. Run `employmentcrew
    questions check --ws <ws>` after any hand edit to the bank.

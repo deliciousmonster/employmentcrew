@@ -745,8 +745,6 @@ config:
       - employmentcrew.tools.rebuild:status       # applications/status.md, from applications/log.json
       - employmentcrew.tools.rebuild:career       # profile/linkedin.md and resumes/base/<slug>.md, from record/
     files:
-      - {path: ".claude/", kind: source, by: "Claude Code: the owner's permissions for this folder"}
-      - {path: "*.md", kind: source, by: "crewkit sdlc: brief, interview, requirements, development (sdlc init, then the owner)"}
       - {path: "state/onboard*.yaml", kind: source, by: "onboard flow: the onboarding interview's answers and their record"}
       - {path: "state/", kind: source, by: "the Lead: state.md at each milestone, decisions.md on each ruling; scouts and outreach ids write their yaml"}
       - {path: "journal/", kind: source, by: "every flow: the session's log, appended"}

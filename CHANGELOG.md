@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.25.2 (2026-12-07)
+
+- crewkit 0.53.2: a project's own repository, as a source, reads its documentation; outlines index documents only.
+
 ## 0.25.1 (2026-12-07)
 
 - crewkit 0.53.1: `workspace init --spec` picks up from the interview's open question.

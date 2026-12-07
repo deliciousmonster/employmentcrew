@@ -832,8 +832,8 @@ wheels = [
 
 [[package]]
 name = "crewkit"
-version = "0.53.1"
-source = { git = "https://github.com/deliciousmonster/crewkit?tag=v0.53.1#2667fa0ea2cc65822b26f29134cc28ccc1f970cf" }
+version = "0.53.2"
+source = { git = "https://github.com/deliciousmonster/crewkit?tag=v0.53.2#8e99a26041e4df03c2a54d7f78ecb80b194d297e" }
 dependencies = [
     { name = "pyyaml" },
 ]
@@ -963,7 +963,7 @@ wheels = [
 
 [[package]]
 name = "employmentcrew"
-version = "0.25.1"
+version = "0.25.2"
 source = { editable = "." }
 dependencies = [
     { name = "crewkit" },
@@ -977,8 +977,8 @@ run = [
 
 [package.metadata]
 requires-dist = [
-    { name = "crewkit", git = "https://github.com/deliciousmonster/crewkit?tag=v0.53.1" },
-    { name = "crewkit", extras = ["run"], marker = "extra == 'run'", git = "https://github.com/deliciousmonster/crewkit?tag=v0.53.1" },
+    { name = "crewkit", git = "https://github.com/deliciousmonster/crewkit?tag=v0.53.2" },
+    { name = "crewkit", extras = ["run"], marker = "extra == 'run'", git = "https://github.com/deliciousmonster/crewkit?tag=v0.53.2" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 provides-extras = ["run"]

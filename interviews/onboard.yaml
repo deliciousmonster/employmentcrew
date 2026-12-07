@@ -170,3 +170,10 @@ questions:
     answer: {infer: deep, prompt: prompts/voice.md}
     check: {fn: "employmentcrew.tools.facts:voice_check"}
     confirm: true
+
+  - id: sources
+    fills: sources
+    type: list
+    ask: Where does this search's background (notes, write-ups, a portfolio) already live? Folders, git repositories or documentation sites; none is fine.
+    why: Each becomes a knowledge source of this workspace (`employmentcrew knowledge --ws <ws> list`), read and kept current, apart from what the crew knows of its domain.
+    default: {fn: found_sources}

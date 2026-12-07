@@ -136,6 +136,8 @@ spawning, briefing and continuing a role, and how far it may split, is in `rules
    - `exists` true: read `<ws>/state/state.md`, the newest file in `<ws>/journal/` and
      `<ws>/knowledge/roles/lead.md`, and resume from what they record. Never redo a step they close.
      Run `employmentcrew sdlc --ws <ws> status` and follow its next gate (**The agent SDLC**, `rules.md`).
+     `employmentcrew knowledge --ws <ws> list` names the workspace's knowledge sources (`context/` among them);
+     read one when a flow needs its background, and offer `knowledge --ws <ws> sync` for any older than its refresh.
      Grep `<ws>/state/decisions.md` before any choice the owner may already have made, and name
      `<ws>/knowledge/roles/<role>.md` in each role's brief.
 2. **A bare `/employ`, or a saved-selection run: the quiet check.** It is one

@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.20.0 (2026-12-07)
+
+- The onboarding asks where the search's background lives, defaulting to `context/`, and declares each answer as a knowledge source (crewkit's docs/knowledge.md); the skill names `employmentcrew knowledge --ws <ws> list`. `scripts/push.sh` runs `crewkit denylist` before every push. On crewkit 0.46.2.
+
 ## 0.19.2 (2026-12-07)
 
 - crewkit's Lead rules are rendered into a marked block in skills/employ/rules.md instead of pasted; the sdlc commands name --ws before the subcommand, as the CLI requires; scripts/push.sh no longer points at the removed MAINTAINING.md. On crewkit 0.45.2.

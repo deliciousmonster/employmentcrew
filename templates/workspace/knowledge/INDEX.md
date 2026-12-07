@@ -13,7 +13,7 @@ Paths are relative to the workspace root. A note in `knowledge/` loads only when
   each fact's `note:`; never use anything under `retired:`.
 - **Your slice.** `knowledge/roles/<role>.md` names the rulings and notes that bind your role.
 - **Sources.** `knowledge/sources.md` lists the notes drawn from the search's sources, the owner's LinkedIn
-  profile first (it outranks the rest). Read a note when its load-when fires; `facts/facts.yaml` still decides
+  profile first (it outranks the rest). Read a note when its description fits the work; `facts/facts.yaml` still decides
   every claim.
 - **Claims.** Say whether each was read here (measured) or is expected.
 

@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.22.1 (2026-12-07)
+
+- Source notes share the workspace notes' frontmatter (`type: reference`); the knowledge folder's guide says so. On crewkit 0.49.0.
+
 ## 0.22.0 (2026-12-07)
 
 - The owner's LinkedIn profile is each workspace's primary knowledge source: onboarding declares it (`record.linkedin_source`) as a web source Profile sync fetches into `profile/linkedin.live.md`, and Profile sync ends with `knowledge sync linkedin`. The map and `knowledge/INDEX.md` name `sources.yaml` and `sources.md`. On crewkit 0.48.1.

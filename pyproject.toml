@@ -1,6 +1,6 @@
 [project]
 name = "employmentcrew"
-version = "0.25.2"
+version = "0.25.3"
 description = "A job-search crew: /employ under Claude Code, and a CrewAI crew from the same config."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -24,7 +24,7 @@ build-backend = "hatchling.build"
 packages = ["src/employmentcrew"]
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.53.2" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.55.1" }
 
 [tool.crewai]
 type = "crew"

@@ -841,7 +841,7 @@ config:
 
     providers:
       bank-questions:
-        command: [facts, --ws, "{ws}", questions]
+        command: [questions, --ws, "{ws}", list]
         watch: [facts]
       search-questions:
         command: [sdlc, --ws, "{ws}", questions]

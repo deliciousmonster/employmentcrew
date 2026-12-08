@@ -3,6 +3,13 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.25.4 (2026-12-08)
+
+- crewkit 0.55.2: the onboard interview's `found_sources` default lists the folders the workspace holds, and
+  a role's `model:` reaches the headless run.
+- The console's question view runs `employmentcrew questions list`; it ran `facts questions`, a command that no
+  longer exists, and showed nothing. The interview flow names `questions list` too.
+
 ## 0.25.3 (2026-12-07)
 
 - crewkit 0.55.1: the generated crew's map names every folder a workspace keeps, onboarding records the

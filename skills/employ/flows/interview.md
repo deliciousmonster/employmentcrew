@@ -2,7 +2,7 @@
 
 **Reads:** `<ws>/facts/facts.yaml`, `<ws>/profile/linkedin.md`, the owner's base resume,
 `<ws>/state/targets.yaml`, `<crew>/knowledge/voice.md` with `<ws>/voice/voice.md`, the bank's `questions:`
-(`employmentcrew questions questions --ws <ws>`), and every file in `<ws>/interviews/`, so nothing the owner already
+(`employmentcrew questions list --ws <ws>`), and every file in `<ws>/interviews/`, so nothing the owner already
 answered, or still has waiting, is asked again.
 **Tools (lead):** `AskUserQuestion`.
 

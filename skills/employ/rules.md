@@ -29,7 +29,7 @@ finishes sooner, so a job that doesn't divide evenly runs as one copy. Chrome wo
 
 
 <!-- crewkit.agents LEAD_DELEGATION and LEAD_WAKE; rewritten by `employmentcrew render` -->
-- One agent per target. Spawn a fresh agent for each posting, title or repository a flow works on, with the
+- One agent per target. Spawn a fresh agent for each item a flow works on (a document, a ticket, a repository), with the
   description `<flow>: <target>` (crewkit.agents.label builds it), and run several at once by spawning several.
   Claude Code labels every notification from an agent with the description it was spawned with and never
   relabels it, so an agent continued for a second target reports under the first one's name.
@@ -225,8 +225,8 @@ process.
 - **Uploads stage outside synced folders.** Chrome's `file_upload` cannot read a cloud-synced
   folder such as Google Drive. Stage the file with
   `employmentcrew upload stage <file> <application folder name>`, which copies it to
-  the per-user cache (`~/Library/Caches/employmentcrew/upload` on macOS,
-  `$XDG_CACHE_HOME/employmentcrew/upload` elsewhere), upload from the path it prints, and run
+  the per-user cache (`~/.cache/employmentcrew/upload`, or under `$XDG_CACHE_HOME` when it is set),
+  upload from the path it prints, and run
   `employmentcrew upload clear <application folder name>` after Submit.
 - **A resume uploads only after `ats_check` passed on that file.** `employmentcrew install`
   adds a PreToolUse hook (`tools/guard.py`) that denies a

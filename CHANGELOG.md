@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.26.0 (2026-12-08)
+
+- crewkit 0.56.0: `workspace apply` replaces `workspace upgrade`; the layout leaves `evidence/` to crewkit's base; the spec drops `version: 2`.
+
 ## 0.25.4 (2026-12-08)
 
 - crewkit 0.55.2: the onboard interview's `found_sources` default lists the folders the workspace holds, and

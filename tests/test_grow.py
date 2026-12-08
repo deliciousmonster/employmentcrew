@@ -1,7 +1,7 @@
-"""The factory's Project 2 acceptance, on this crew: a tool re-added through `crewkit tool add` comes back with the
+"""Growing this crew through crewkit: a tool re-added through `crewkit tool add` comes back with the
 same declaration and is taught in the same flow, and the lint that links tools to narrative fails both ways: on a
-flow that teaches a command no tool provides, and on a command no flow teaches. docs/factory.md named mail, added by
-hand; mail is crewkit's now, so pangram, also added by hand with a flow of its own, stands in for it."""
+flow that teaches a command no tool provides, and on a command no flow teaches. pangram, added by hand with a flow of
+its own, is the tool it re-adds."""
 import shutil
 import tempfile
 import unittest

@@ -92,7 +92,6 @@ files:
   - {path: "applications/scout/", kind: source, by: "scout flow: each survey's scores"}
   - {path: "applications/*.md", kind: source, by: "apply flow: notes kept across postings"}
   - {path: "applications/*/", kind: source, by: "tailor, apply, outreach and pangram flows: one posting's materials, kept as sent"}
-  - {path: "evidence/", kind: source, by: "every flow: what each run read"}
 
 # Onboarding as an interview (crewkit.onboard): interviews/onboard.yaml asks what only the owner can say, its
 # output is `answers` in the workspace, and `workspace onboard` writes each answer into the field `writes` names

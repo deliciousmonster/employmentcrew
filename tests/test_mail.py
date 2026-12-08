@@ -92,7 +92,7 @@ class Inbox(unittest.TestCase):
             app.run("employmentcrew", "mail", "crewkit.mail", ["--help"], root=ROOT)
         for word in ("setup", "search", "status", "pull", "check"):
             self.assertIn(word, out.getvalue())
-        self.assertEqual(ck.service(), "employmentcrew-mail")  # the Keychain item a connected owner already has
+        self.assertEqual(ck.Box("employmentcrew").service, "employmentcrew-mail")  # the Keychain item a connected owner already has
 
 
 if __name__ == "__main__":

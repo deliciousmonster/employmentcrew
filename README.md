@@ -136,8 +136,7 @@ file, the flow that writes it.
 
 ```sh
 employmentcrew workspace verify <folder>     # rebuild twice in scratch; passes when nothing moves
-employmentcrew workspace apply <folder>      # refresh the derived files in place
-employmentcrew workspace upgrade <folder>    # bring a folder an older release built up to this one
+employmentcrew workspace apply <folder>      # refresh the derived files in place, and bring an older folder up to this release
 employmentcrew sdlc --ws <folder> status     # where the search's own project stands
 ```
 

@@ -19,6 +19,7 @@ from datetime import date
 from pathlib import Path
 
 from crewkit import rebuild, workspace
+from crewkit.onboard import get
 from crewkit.sdlc import DELIVERABLES
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -115,5 +116,4 @@ def needs_bank(ctx) -> bool:
 
 def title_slug(ctx) -> str:
     """The onboarding interview's base resume name: the target title's slug (resumes/base/<slug>.md)."""
-    from crewkit.onboard import get
     return slug(str(get(ctx.doc, "target.title") or "base"))

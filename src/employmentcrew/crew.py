@@ -3,6 +3,7 @@
 # each role's knowledge/ inlined and the resume tools and ATS gate registered here.
 from pathlib import Path
 
+from crewkit.builder import build_crew
 from crewkit.config import CrewConfig
 
 from employmentcrew.tools.custom_tool import TOOLS, ats_gate
@@ -23,6 +24,4 @@ class EmploymentCrew:
         self.config = config()
 
     def crew(self, tasks: list, inputs: dict):
-        from crewkit.builder import build_crew
-
         return build_crew(self.config, tasks, inputs, TOOLS, GATES)

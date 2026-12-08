@@ -108,15 +108,21 @@ Usage: employmentcrew outreach <command> --ws <path> [args]
 
 Estimates are priors, not measurements, until `calibrate` has outcomes to compare them with.
 """
+import html as html_mod
 import json
+import os
 import re
 import sys
+import unicodedata
+import urllib.parse
+import urllib.request
 from datetime import date
 from pathlib import Path
 
 import yaml
 
 from employmentcrew.tools import workspace
+from employmentcrew.tools.scouts.__main__ import read_dump
 
 OPEN = ("applied", "assessment", "interviewing", "offer")
 CAP = 0.65
@@ -468,7 +474,6 @@ def set_ids(ws: Path, pairs: list) -> dict:
 # ---- LinkedIn dumps ---------------------------------------------------------------------------
 
 def merge(ws: Path, folder: Path, dumps: list, approved: str | None = None) -> dict:
-    from employmentcrew.tools.scouts.__main__ import read_dump
     recs = [r for d in dumps for r in read_dump(Path(d).read_text()) if isinstance(r, dict) and r.get("slug")]
     out = folder / "outreach"
     # Additive: Relate may merge its cards and its profiles in separate calls, and a later run adds
@@ -559,7 +564,6 @@ PATTERNS = {"first": "{f}", "first.last": "{f}.{l}", "firstlast": "{f}{l}", "fla
 
 
 def _parts(name: str):
-    import unicodedata
     ascii_ = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
     words = [re.sub(r"[^a-z]", "", w) for w in re.sub(r"\(.*?\)|,.*$", "", ascii_).split()]
     words = [w for w in words if w]
@@ -578,8 +582,6 @@ def pattern_of(name: str, local: str) -> str | None:
 
 
 def emails(ws: Path, domain: str, org: str | None, repos: int = 10, name: str | None = None) -> dict:
-    import os
-    import urllib.request
     domain = domain.lower().removeprefix("www.")
 
     def get(url):
@@ -668,9 +670,6 @@ def emails(ws: Path, domain: str, org: str | None, repos: int = 10, name: str | 
 def page(ws: Path, url: str, words: list) -> dict:
     """Every line of one public page that holds a word, with the line before it. A WebFetch summary
     samples a long speakers list and drops names (critique, 2026-11-09); this reads all of it."""
-    import html as html_mod
-    import urllib.parse
-    import urllib.request
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (employmentcrew-outreach)"})
     with urllib.request.urlopen(req, timeout=30) as r:
         raw = r.read().decode("utf-8", "replace")

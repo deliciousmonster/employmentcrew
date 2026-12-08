@@ -8,8 +8,13 @@ import json
 import re
 import urllib.request
 from dataclasses import asdict, dataclass, field, fields
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
+
+import yaml
+
+from employmentcrew.tools.guard import record_alerts
+from employmentcrew.tools.inbox import ALERTS
 
 UA = "employmentcrew-scout/0.1 (+https://github.com/deliciousmonster/employmentcrew)"
 SALARY = re.compile(r"[$€£]\s?\d[\d,.]*\s?[kK]?(?:\s?(?:-|–|—|to)\s?[$€£]?\s?\d[\d,.]*\s?[kK]?)?")
@@ -340,8 +345,6 @@ def record_run(ws: Path, name: str, postings: list, mail: list | None = None, no
     `gated` is what a Chrome board's gate dropped in the page (`filter --gated`): those cards were read
     too, so they count, and its `seen` drops count as seen (HiringCafe, 2026-11-10: 686 cards read
     were recorded as the 41 that reached the filter)."""
-    import yaml
-    from datetime import datetime
     path = Path(ws) / RUNS
     runs = (yaml.safe_load(path.read_text()) if path.exists() else None) or {}
     now = now or datetime.now().astimezone()
@@ -368,8 +371,6 @@ def record_run(ws: Path, name: str, postings: list, mail: list | None = None, no
 def last_runs(ws: Path, names: list | None = None) -> dict:
     """Each source's last run, with `gmail_after` (epoch seconds, for a Gmail `after:` term) on the mail
     sources: an hour before the newest message the last run read, else an hour before that run."""
-    import yaml
-    from datetime import datetime, timedelta
     path = Path(ws) / RUNS
     runs = (yaml.safe_load(path.read_text()) if path.exists() else None) or {}
     out = {}
@@ -413,8 +414,6 @@ def mark(ws: Path, name: str, now=None) -> dict:
     """Record a run that read no cards (the inbox leg, a quiet mail check) in scout-runs.yaml. A Chrome
     board is filed under the name its filter writes and `due` reads (`greenhouse` is `mygreenhouse`), so
     a mark by the `sources:` name never leaves a stray key that nothing reads (2026-11-11)."""
-    from datetime import datetime
-    import yaml
     name = CHROME.get(name, name)
     path = Path(ws) / RUNS
     runs = (yaml.safe_load(path.read_text()) if path.exists() else None) or {}
@@ -427,7 +426,6 @@ def mark(ws: Path, name: str, now=None) -> dict:
 
 def _evidence_time(ws: Path, name: str):
     """When a source last wrote evidence, for a source scout-runs.yaml has no run for yet."""
-    from datetime import datetime
     files = sorted((Path(ws) / "evidence").glob(f"????-??-??/{name}.jsonl"))
     return datetime.fromtimestamp(files[-1].stat().st_mtime).astimezone() if files else None
 
@@ -438,7 +436,6 @@ def due(ws: Path, targets: dict, hours: float = 20, now=None) -> dict:
     `hours`, each with when it last was; `skipped`: the rest. `inbox_after`: the epoch for the Lead's
     one Gmail check, an hour before the last inbox run (else the newest alert read, else two days);
     `inbox_query` finds the mail since then and every job alert still in the inbox."""
-    from datetime import datetime, timedelta
     now = now or datetime.now().astimezone()
     runs = last_runs(ws)
     out = {"chrome": [], "skipped": []}
@@ -462,7 +459,6 @@ def due(ws: Path, targets: dict, hours: float = 20, now=None) -> dict:
     # Job alerts still in the inbox are due whatever their date: `/employ inbox` moves the mark but
     # reads no alerts, so a date-only query left six LinkedIn digests behind it (2026-11-10). One
     # group of at most 15 terms keeps the date (tools/inbox.py, GROUP).
-    from employmentcrew.tools.inbox import ALERTS
     out["inbox_query"] = ("in:inbox {after:%d %s} -in:sent -in:drafts"
                           % (after, " ".join(f"from:{a}" for a in ALERTS)))
     return out
@@ -510,8 +506,6 @@ def save_mail(ws: Path, name: str, messages: list) -> Path:
 def record_alert_ids(messages: list) -> list:
     """Each message from a job-alert sender (inbox.ALERTS) whose id the filter read, for the guard: the
     alerts reader may archive these and no other mail. A message saved without its `sender` is not one."""
-    from employmentcrew.tools.guard import record_alerts
-    from employmentcrew.tools.inbox import ALERTS
     ids = [str(m["id"]) for m in messages if m.get("id") and any(a in str(m.get("sender") or "").lower() for a in ALERTS)]
     record_alerts(ids)
     return ids

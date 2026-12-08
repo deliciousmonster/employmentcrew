@@ -54,6 +54,9 @@ import sys
 from pathlib import Path
 
 import yaml
+from crewkit import knowledge
+
+from employmentcrew.tools.workspace import root_of
 
 FIGURE = re.compile(r"(?<![\w.])(?:\$?\d[\d,.]*(?:\s?(?:M|K|MM|ms|x|%|\+))+|\$\d[\d,.]*)")
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
@@ -526,8 +529,6 @@ LINKEDIN = {"name": "linkedin", "via": "profile-sync", "copy": "profile/linkedin
 def linkedin_source(ws: Path, answers: dict | None = None) -> list[str]:
     """After `workspace onboard` (layout `onboard.after`): the owner's LinkedIn profile (facts' person.linkedin) is the
     workspace's primary knowledge source, read in their Chrome by Profile sync into profile/linkedin.live.md."""
-    from crewkit import knowledge
-
     ws = Path(ws)
     facts = ws / "facts/facts.yaml"
     person = ((yaml.safe_load(facts.read_text()) or {}).get("person") or {}) if facts.is_file() else {}
@@ -1183,7 +1184,6 @@ def main(argv=None) -> int:
     ap.add_argument("--pdf", action="store_true", help="regen: rebuild and check the resume PDFs")
     ap.add_argument("--force", action="store_true", help="import: replace an existing record/")
     a = ap.parse_args(argv)
-    from employmentcrew.tools.workspace import root_of
     a.ws = root_of(a.ws)
     if a.command == "import":
         if (a.ws / "record/history.yaml").exists() and not a.force:

@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 import yaml
+from crewkit.onboard import get
 
 from employmentcrew.tools import workspace
 
@@ -73,7 +74,6 @@ FIGURE = re.compile(r"\d[\d,.]*\s?(?:%|x|ms|[KMB]\b)?")
 
 def resume_check(ctx) -> list[str]:
     """The onboarding interview's check on the base resume it drafts: every figure in it is one the bank holds."""
-    from crewkit.onboard import get
     bank = get(ctx.doc, "bank") or {}
     told = " ".join(str(f.get("text") or "") for r in bank.get("roles") or [] for f in r.get("facts") or [])
     text = str(ctx.value or "")
@@ -88,7 +88,6 @@ def resume_check(ctx) -> list[str]:
 def voice_check(ctx) -> list[str]:
     """The onboarding interview's check on the voice it drafts: the voice file's sections, and each key phrase citing
     facts the bank holds."""
-    from crewkit.onboard import get
     v = ctx.value if isinstance(ctx.value, dict) else {}
     ids = {f.get("id") for r in (get(ctx.doc, "bank") or {}).get("roles") or [] for f in r.get("facts") or []}
     out = [f"voice_md: the section {h}" for h in ("## Approved summary", "## Diction", "## Pedigree")

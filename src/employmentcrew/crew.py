@@ -3,8 +3,8 @@
 # each role's knowledge/ inlined and the resume tools and ATS gate registered here.
 from pathlib import Path
 
-from crewkit.builder import build_crew
-from crewkit.config import CrewConfig
+from crewkit.inference.builder import build_crew
+from crewkit.crew.config import CrewConfig
 
 from employmentcrew.tools.custom_tool import TOOLS, ats_gate
 

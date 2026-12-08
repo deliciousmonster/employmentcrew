@@ -3,7 +3,7 @@ and returns the derived files it computes, {path: text}, writing nothing. Everyt
 wrote, and the layout's `files:` names the flow."""
 import json
 
-from crewkit.rebuild import Ctx
+from crewkit.workspace.rebuild import Ctx
 
 from employmentcrew.tools import record, tracker, workspace
 

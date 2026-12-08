@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from crewkit import knowledge
+from crewkit.workspace import knowledge
 
 from employmentcrew.tools import record
 

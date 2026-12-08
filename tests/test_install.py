@@ -74,7 +74,7 @@ class CleanClone(unittest.TestCase):
     def assert_wake_scoped(self, workspace):
         """The installed wake hook carries `--workspace`: it blocks in the workspace and is silent outside it."""
         groups = json.loads((self.home / ".claude/settings.json").read_text())["hooks"]["Stop"]
-        [cmd] = [h["command"] for g in groups for h in g["hooks"] if "crewkit.wake" in h["command"]]
+        [cmd] = [h["command"] for g in groups for h in g["hooks"] if "crewkit.hooks.wake" in h["command"]]
         self.assertIn(f" --workspace {MARKER} ", cmd)
         ev = {"hook_event_name": "Stop", "session_id": "0b7e6c1e-5f43-4d0a-9c1e-2d4b8a6f0e11",
               "transcript_path": str(ROOT / "tests/fixtures/wake/agent-open.jsonl")}
@@ -88,14 +88,14 @@ class CleanClone(unittest.TestCase):
     def test_the_cli_installs_without_crewai(self):
         r = uv(self.clone, self.home, "python", "-c",
                "import sys; sys.modules['crewai']=None; sys.modules['crewai_tools']=None; "
-               "import employmentcrew.main, crewkit.install, employmentcrew.tools.workspace")
+               "import employmentcrew.main, crewkit.machine.install, employmentcrew.tools.workspace")
         self.assertEqual(r.returncode, 0, r.stderr)
 
 
 class Helpers(unittest.TestCase):
     def test_upload_stages_in_the_cache_outside_the_crew(self):
         sys.path.insert(0, str(ROOT / "src"))
-        from crewkit import upload
+        from crewkit.workspace import upload
 
         with tempfile.TemporaryDirectory() as tmp:
             os.environ_backup = dict(os.environ)
@@ -139,7 +139,7 @@ class StopHook(unittest.TestCase):
 
     def test_c2_the_stop_hooks_in_crewkits_form_and_none_in_the_skill(self):
         import tomllib
-        from crewkit import stopline, wake
+        from crewkit.hooks import stopline, wake
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())
         stops = [h for h in project["tool"]["crewkit"]["hooks"] if h["event"] == "Stop"]
         self.assertIn("employmentcrew", project["project"]["scripts"])

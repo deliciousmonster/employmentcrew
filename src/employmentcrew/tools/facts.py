@@ -1,4 +1,4 @@
-"""The fact bank's shape: `employmentcrew questions check [--ws W | --file F]`, the one word this crew adds to crewkit.questions
+"""The fact bank's shape: `employmentcrew questions check [--ws W | --file F]`, the one word this crew adds to crewkit.interview.questions
 (its `facts` command, over the bank as the layout's `questions:` block names it). It prints one line a problem and exits
 1 when there is any: `person.name`, each role's id and company, each fact's id, text and source, every id once. The
 onboarding interview runs the same check on the bank it drafts, before the owner sees it.
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 import yaml
-from crewkit.onboard import get
+from crewkit.interview.onboard import get
 
 from employmentcrew.tools import workspace
 
@@ -65,7 +65,7 @@ def check(bank) -> list[str]:
 
 
 def bank_check(ctx) -> list[str]:
-    """The onboarding interview's check on the bank it drafts (crewkit.interview: `check: {fn: ...}`)."""
+    """The onboarding interview's check on the bank it drafts (crewkit.interview.interview: `check: {fn: ...}`)."""
     return check(ctx.value)
 
 

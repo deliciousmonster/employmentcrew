@@ -10,7 +10,7 @@ from unittest import mock
 import yaml
 
 from crewkit import app
-from crewkit import mail as ck
+from crewkit.workspace import mail as ck
 from employmentcrew.tools import inbox
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,7 +71,7 @@ class FakeImap:
 
 
 class Inbox(unittest.TestCase):
-    """crewkit.mail reads the mailbox (its tests are crewkit's); these are the job search's legs over it."""
+    """crewkit.workspace.mail reads the mailbox (its tests are crewkit's); these are the job search's legs over it."""
 
     def setUp(self):
         self.m = FakeImap("h", 993)
@@ -89,7 +89,7 @@ class Inbox(unittest.TestCase):
         import io
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            app.run("employmentcrew", "mail", "crewkit.mail", ["--help"], root=ROOT)
+            app.run("employmentcrew", "mail", "crewkit.workspace.mail", ["--help"], root=ROOT)
         for word in ("setup", "search", "status", "pull", "check"):
             self.assertIn(word, out.getvalue())
         self.assertEqual(ck.Box("employmentcrew").service, "employmentcrew-mail")  # the Keychain item a connected owner already has

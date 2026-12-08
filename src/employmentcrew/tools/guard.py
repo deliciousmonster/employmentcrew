@@ -1,20 +1,20 @@
 # Claude Code's PreToolUse hook for /employ, in any permission mode, from the .claude/roles.json `employmentcrew
 # render` writes: the never-list from inside a workspace, a role's reach to its capabilities, no resume PDF
 # uploaded until ats_check has passed on that file, and the alerts reader archiving only the job-alert mail
-# `scouts filter` read. Imports only crewkit.hook and crewkit.upload.
+# `scouts filter` read. Imports only crewkit.hooks.hook and crewkit.workspace.upload.
 import datetime
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from crewkit import hook
+from crewkit.hooks import hook
 
-from crewkit import upload
+from crewkit.workspace import upload
 
 
 def cache_dir() -> Path:
-    """Where `employmentcrew upload stage` copies a file (crewkit.upload); the guard's records sit beside it."""
+    """Where `employmentcrew upload stage` copies a file (crewkit.workspace.upload); the guard's records sit beside it."""
     return upload.cache_dir("employmentcrew")
 
 ROLES = Path(__file__).resolve().parents[3] / ".claude" / "roles.json"
@@ -95,7 +95,7 @@ CHECKS = (archive_check, upload_check)
 
 
 def pre(event: dict, policy: dict) -> str | None:
-    """The reason to deny this call, or None: crewkit's guard (crewkit.hook.pre), then this crew's checks."""
+    """The reason to deny this call, or None: crewkit's guard (crewkit.hooks.hook.pre), then this crew's checks."""
     return hook.pre(event, policy, CHECKS)
 
 

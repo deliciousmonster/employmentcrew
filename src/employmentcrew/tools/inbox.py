@@ -32,8 +32,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 
-from crewkit.mail import LIMIT, search
-from crewkit.workspace import read_yaml
+from crewkit.workspace.mail import LIMIT, search
+from crewkit.workspace.workspace import read_yaml
 
 from employmentcrew.tools import tracker, workspace
 
@@ -245,7 +245,7 @@ def query(log: list, since: str | None = None, full: bool = False) -> list:
     return out
 
 
-# `employmentcrew mail pull|check`: the layout's `mail.commands` add these to crewkit.mail, each
+# `employmentcrew mail pull|check`: the layout's `mail.commands` add these to crewkit.workspace.mail, each
 # (add_arguments, run(m, ws, args)); they run this module's searches and filing over the owner's mailbox.
 def mail_pull(m, log: list, since: str | None = None, full: bool = False, limit: int = LIMIT) -> list[dict]:
     """Every message `inbox query`'s searches find, merged by id, oldest first."""

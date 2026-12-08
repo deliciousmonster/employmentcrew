@@ -1,5 +1,5 @@
 import unittest
-from crewkit.flow import sections
+from crewkit.crew.flow import sections
 
 
 class FlowSections(unittest.TestCase):

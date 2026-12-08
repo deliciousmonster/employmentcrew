@@ -28,9 +28,9 @@ of itself; the guard denies any other spawn by a role. Splitting spends about th
 finishes sooner, so a job that doesn't divide evenly runs as one copy. Chrome work is never split.
 
 
-<!-- crewkit.agents LEAD_DELEGATION and LEAD_WAKE; rewritten by `employmentcrew render` -->
+<!-- crewkit.crew.agents LEAD_DELEGATION and LEAD_WAKE; rewritten by `employmentcrew render` -->
 - One agent per target. Spawn a fresh agent for each item a flow works on (a document, a ticket, a repository), with the
-  description `<flow>: <target>` (crewkit.agents.label builds it), and run several at once by spawning several.
+  description `<flow>: <target>` (crewkit.crew.agents.label builds it), and run several at once by spawning several.
   Claude Code labels every notification from an agent with the description it was spawned with and never
   relabels it, so an agent continued for a second target reports under the first one's name.
 - Continue an agent with SendMessage only for the target it was spawned for: to relay the owner's answer to
@@ -42,12 +42,12 @@ finishes sooner, so a job that doesn't divide evenly runs as one copy. Chrome wo
   Workflow launched with run_in_background, or an agent resumed by SendMessage, with no final task-notification
   or TaskStop yet; a notification saying the agent is waiting on its own background work is not final. The
   wake is one recurring CronCreate, cron `4,19,34,49 * * * *` (every 15 minutes), whose prompt is
-  `<crew> wake check --session <this session>`, and one serves every crew; CronDelete it once nothing is in flight. The crewkit.wake Stop
+  `<crew> wake check --session <this session>`, and one serves every crew; CronDelete it once nothing is in flight. The crewkit.hooks.wake Stop
   hook blocks the end of a turn once when the wake is missing, and names the exact CronCreate to arm.
 - At each wake, act on every row `<crew> wake check` flags and report each to the owner. An agent silent for
   30 minutes (no write to its transcript) gets a SendMessage asking for status. A background shell past
   its `timeout` deadline gets a TaskStop, and its output file is read. `wake check` exits 1 while any row is
-  flagged. This replaces every rule to ask for status after some minutes without a report.<!-- /crewkit.agents -->
+  flagged. This replaces every rule to ask for status after some minutes without a report.<!-- /crewkit.crew.agents -->
 
 - In the two wake rules above, `<crew>` is the command `employmentcrew`, not the clone's path.
 - Spawn label: `<Flow>: <target>`, one line of at most 60 characters, the flow's name and the posting

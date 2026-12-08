@@ -196,7 +196,7 @@ class FlowTools(unittest.TestCase):
         self.assertTrue(any("scout:" in p and "WebFetch" in p for p in render.lint_flows(c)))
 
     def test_the_tailor_flows_declare_no_web_or_browser_tool(self):
-        from crewkit.lint import flow_tools
+        from crewkit.crew.lint import flow_tools
         for f in ("tailor", "resume"):
             found, _ = flow_tools((render.ROOT / render.FLOWS.format(flow=f)).read_text())
             self.assertEqual(found[None], ["Read", "Grep", "Glob", "Edit", "Write", "Bash"], f)
@@ -229,7 +229,7 @@ class Background(unittest.TestCase):
 
 class Labels(unittest.TestCase):
     def test_the_lead_and_every_brief_carry_crewkits_target_rules(self):
-        from crewkit import agents as kit
+        from crewkit.crew import agents as kit
         rules = (render.ROOT / "skills/employ/rules.md").read_text()
         self.assertIn(kit.LEAD_DELEGATION, rules)
         self.assertIn(kit.LEAD_WAKE, rules)
@@ -245,7 +245,7 @@ class LeadSkill(unittest.TestCase):
     started at 71k after /clear, partly from a 334-line SKILL.md loaded on every /employ)."""
 
     def test_skill_is_slim_says_when_to_read_the_rules_and_the_rules_print_whole(self):
-        from crewkit import flow
+        from crewkit.crew import flow
         skill = (render.ROOT / "skills/employ/SKILL.md").read_text()
         rules = (render.ROOT / "skills/employ/rules.md").read_text()
         self.assertLess(len(skill), 14000)
@@ -260,7 +260,7 @@ class LeadSkill(unittest.TestCase):
 
 class Commands(unittest.TestCase):
     def test_the_skill_writes_every_command_out_and_each_tool_is_a_subcommand(self):
-        from crewkit.lint import check_skills
+        from crewkit.crew.lint import check_skills
 
         from employmentcrew.main import COMMANDS, ROOT
 

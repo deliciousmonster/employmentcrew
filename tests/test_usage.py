@@ -5,14 +5,14 @@ from pathlib import Path
 
 import yaml
 
-from crewkit import flow
-from crewkit import usage as ck
+from crewkit.crew import flow
+from crewkit.hooks import usage as ck
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGETS = yaml.safe_load((ROOT / "crew.spec.yaml").read_text())["usage"]["budgets"]
 
 
-class usage:  # the report `employmentcrew usage` prints: crewkit.usage with the spec's command and budgets
+class usage:  # the report `employmentcrew usage` prints: crewkit.hooks.usage with the spec's command and budgets
     project_dir = staticmethod(ck.project_dir)
     text = staticmethod(ck.text)
     line = staticmethod(ck.line)

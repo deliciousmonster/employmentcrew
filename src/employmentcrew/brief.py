@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from crewkit.agents import edicts
+from crewkit.crew.agents import edicts
 
 CONFIG = Path(__file__).resolve().parent / "config"
 

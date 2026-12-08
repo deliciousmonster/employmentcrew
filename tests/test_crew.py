@@ -57,7 +57,7 @@ class Config(unittest.TestCase):
                 self.assertIn(task["gate"], GATES, name)
 
     def test_the_crewai_run_builds_without_the_claude_code_tasks(self):
-        from crewkit.builder import build_crew
+        from crewkit.inference.builder import build_crew
 
         with mock.patch.dict(os.environ, {"CREW_LLM_BACKEND": "plan"}):
             crew = build_crew(config(), list(config().tasks), {"workspace": str(WS), "posting_url": "-", "folder": "x", "resumes_dir": "-", "owner": "Alex Example", "target_title": "Field CTO", "base_resume": str(BASE)}, TOOLS, GATES)
@@ -303,7 +303,7 @@ class Wording(unittest.TestCase):
 
 
 class Wake(unittest.TestCase):
-    """`employmentcrew wake check` runs crewkit.wake, the command the Lead's wake cron names."""
+    """`employmentcrew wake check` runs crewkit.hooks.wake, the command the Lead's wake cron names."""
 
     def setUp(self):
         self.home = Path(tempfile.mkdtemp())
@@ -334,7 +334,7 @@ class Wake(unittest.TestCase):
         from crewkit import app
 
         from employmentcrew.main import COMMANDS
-        self.assertEqual(app.table(COMMANDS)["wake"], "crewkit.wake")  # crewkit's, in every crew
+        self.assertEqual(app.table(COMMANDS)["wake"], "crewkit.hooks.wake")  # crewkit's, in every crew
         self.transcript("s-idle", [{"type": "user", "timestamp": "2026-11-30T01:00:00Z",
                                     "message": {"role": "user", "content": "hello"}}])
         self.assertEqual(self.check("s-idle"), (0, "nothing in flight\n"))

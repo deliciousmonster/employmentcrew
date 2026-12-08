@@ -8,7 +8,7 @@ any folder inside a workspace, means the workspace that holds it). Everything th
 owner lives in it, in the layout config/layout.yaml declares, with AGENTS.md at its root mapping each folder. The
 crew repository holds none of it.
 
-Every command is crewkit.rebuild's over that layout. resolve prints JSON: workdir and ws (both the workspace root),
+Every command is crewkit.workspace.rebuild's over that layout. resolve prints JSON: workdir and ws (both the workspace root),
 exists (it has a fact bank), the crew's release and the one that last built it, owner, target_title, vcs and
 voice_directive, and from describe_extra here: file_prefix, base_resume and resumes (resume-like files at its top, for
 onboarding). init copies templates/workspace/ in without overwriting anything (and, into a folder with no fact bank
@@ -18,13 +18,13 @@ import re
 from datetime import date
 from pathlib import Path
 
-from crewkit import rebuild, workspace
-from crewkit.onboard import get
+from crewkit.workspace import rebuild, workspace
+from crewkit.interview.onboard import get
 from crewkit.sdlc import DELIVERABLES
 
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE = ROOT / "templates" / "workspace"
-# config/layout.yaml over crewkit's base (crewkit.layout.BASE), as `employmentcrew workspace rebuild` reads it; its map
+# config/layout.yaml over crewkit's base (crewkit.crew.layout.BASE), as `employmentcrew workspace rebuild` reads it; its map
 # is the layout's rows, then crewkit's SDLC deliverables in sdlc/
 LAYOUT_FILE = rebuild.crew_spec(ROOT, "employmentcrew").layout
 LAYOUT = LAYOUT_FILE.data
@@ -79,7 +79,7 @@ def describe_extra(ws: Path, info: dict) -> dict:
 
 
 def describe(ws: Path) -> dict:
-    """`workspace resolve`'s JSON: crewkit.rebuild's description over the layout, with describe_extra's fields."""
+    """`workspace resolve`'s JSON: crewkit.workspace.rebuild's description over the layout, with describe_extra's fields."""
     return rebuild.describe(Path(ws), spec())
 
 
@@ -98,7 +98,7 @@ def voice_directive(ws: Path) -> str | None:
 
 
 def init(ws: Path) -> dict:
-    """crewkit.rebuild's init: the template and, in a folder with no bank yet, the SDLC deliverables, then the
+    """crewkit.workspace.rebuild's init: the template and, in a folder with no bank yet, the SDLC deliverables, then the
     derived files a rebuild makes (the map, the status table, the base resumes, state/build.yaml)."""
     return rebuild.init(Path(ws), spec())
 

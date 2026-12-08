@@ -54,7 +54,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from crewkit import knowledge
+from crewkit.workspace import knowledge
 
 from employmentcrew.tools.workspace import root_of
 

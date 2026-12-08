@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 
 import yaml
-from crewkit import agents as kit
-from crewkit import lint
-from crewkit import models
-from crewkit import render as ck
+from crewkit.crew import agents as kit
+from crewkit.crew import lint
+from crewkit.inference import models
+from crewkit.crew import render as ck
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "src" / "employmentcrew" / "config"
@@ -114,8 +114,8 @@ def roles_file(c) -> str:
 
 
 LEAD_RULES = ROOT / "skills/employ/rules.md"
-LEAD_OPEN = "<!-- crewkit.agents LEAD_DELEGATION and LEAD_WAKE; rewritten by `employmentcrew render` -->"
-LEAD_CLOSE = "<!-- /crewkit.agents -->"
+LEAD_OPEN = "<!-- crewkit.crew.agents LEAD_DELEGATION and LEAD_WAKE; rewritten by `employmentcrew render` -->"
+LEAD_CLOSE = "<!-- /crewkit.crew.agents -->"
 
 
 def rules_file() -> str:

@@ -6,18 +6,19 @@ from pathlib import Path
 
 import yaml
 
-from crewkit import app, questions
+from crewkit import app
+from crewkit.interview import questions
 from employmentcrew.tools import facts as bank_facts, workspace
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def cli(*argv) -> int:
-    """`employmentcrew questions ...`, through the crew's command table: crewkit.questions with the layout's words."""
-    return app.run("employmentcrew", "questions", "crewkit.questions", list(argv), root=ROOT)
+    """`employmentcrew questions ...`, through the crew's command table: crewkit.interview.questions with the layout's words."""
+    return app.run("employmentcrew", "questions", "crewkit.interview.questions", list(argv), root=ROOT)
 
 
-class facts:  # the bank's questions are crewkit.questions over the layout's store; check is the crew's own
+class facts:  # the bank's questions are crewkit.interview.questions over the layout's store; check is the crew's own
     Refused = questions.Refused
     check = staticmethod(bank_facts.check)
     store = staticmethod(lambda ws: questions.Store.of(Path(ws), workspace.LAYOUT))

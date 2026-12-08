@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from crewkit import generate, tool
-from crewkit.onboard import set_text
+from crewkit.crew import generate, tool
+from crewkit.interview.onboard import set_text
 
 ROOT = Path(__file__).resolve().parents[1]
 IGNORE = shutil.ignore_patterns(".venv", ".git", "__pycache__", "uv.lock")

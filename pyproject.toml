@@ -1,6 +1,6 @@
 [project]
 name = "employmentcrew"
-version = "0.26.2"
+version = "0.26.3"
 description = "A job-search crew: /employ under Claude Code, and a CrewAI crew from the same config."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -24,7 +24,7 @@ build-backend = "hatchling.build"
 packages = ["src/employmentcrew"]
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.58.0" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.60.0" }
 
 [tool.crewai]
 type = "crew"
@@ -44,22 +44,23 @@ tools = "src/employmentcrew/config/tools.yaml"
 crew = "src/employmentcrew/config/crew.yaml"
 path = "skills/employ/flows/{flow}.md"
 
-# Hold each role to tools.yaml in any permission mode: crewkit.hook over the .claude/roles.json render writes, then
-# the spec's `guard:` checks.
+# Hold each role to tools.yaml in any permission mode: crewkit.hooks.hook over the .claude/roles.json render writes,
+# then the spec's `guard:` checks.
 [[tool.crewkit.hooks]]
 event = "PreToolUse"
 matcher = "Bash|Monitor|mcp__.*|WebFetch|WebSearch|Edit|Write|NotebookEdit|Agent|Workflow|CronCreate|CronList|CronDelete|TaskStop"
 command = "{crew_path}/.venv/bin/python {crew_path}/src/employmentcrew/guard.py pre"
 
-# The cycle's tokens and API price after each reply (crewkit.stopline).
+# The cycle's tokens and API price after each reply (crewkit.hooks.stopline).
 [[tool.crewkit.hooks]]
 event = "Stop"
-command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline employ || true"
+command = "{crew_path}/.venv/bin/python -I -m crewkit.hooks.stopline employ || true"
 
-# Block the end of a Lead's turn once while background work is in flight and no wake cron is armed (crewkit.wake).
+# Block the end of a Lead's turn once while background work is in flight and no wake cron is armed
+# (crewkit.hooks.wake).
 [[tool.crewkit.hooks]]
 event = "Stop"
-command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop employmentcrew --workspace state/workspace.yaml || true"
+command = "{crew_path}/.venv/bin/python -I -m crewkit.hooks.wake stop employmentcrew --workspace state/workspace.yaml || true"
 
 [[tool.crewkit.prerequisites]]
 name = "poppler (pdftotext, pdfinfo)"

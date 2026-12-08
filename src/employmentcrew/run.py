@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def kickoff(args: list, dry: bool = False) -> None:
     try:
-        from crewkit.builder import describe
-        from crewkit.llm import backend
+        from crewkit.inference.builder import describe
+        from crewkit.inference.llm import backend
 
         from employmentcrew.brief import owner_values
         from employmentcrew.crew import EmploymentCrew

@@ -21,7 +21,7 @@ cli:
     render: employmentcrew.render:main      # the role briefs, agents and roles.json
   run: employmentcrew.run:kickoff
   default: true
-# `employmentcrew usage` (crewkit.usage): the cycle a /employ prompt starts, and the peak context each role's run
+# `employmentcrew usage` (crewkit.hooks.usage): the cycle a /employ prompt starts, and the peak context each role's run
 # should stay under when it finds nothing new; the Lead's is what one turn may add (2026-11-04: a quiet inbox leg of
 # 3 threads took 99,558 tokens).
 usage:
@@ -33,7 +33,7 @@ render: command
 # uploaded until ats_check has passed on that very file (src/employmentcrew/tools/guard.py).
 guard:
   checks: [employmentcrew.tools.guard:archive_check, employmentcrew.tools.guard:upload_check]
-# What install adds beyond what every crew has (crewkit.generate.install_toml): the doctor's prerequisites.
+# What install adds beyond what every crew has (crewkit.crew.generate.install_toml): the doctor's prerequisites.
 install:
   repo: deliciousmonster/employmentcrew
   prerequisites:
@@ -667,7 +667,7 @@ config:
         prefix: "anthropic/"
   layout:
     # The owner's folder: the one layout every workspace keeps, relative to its root, read over crewkit's base
-    # (crewkit.layout.BASE: the map file, state, settings, decisions, journal, evidence, knowledge, archive and sdlc/
+    # (crewkit.crew.layout.BASE: the map file, state, settings, decisions, journal, evidence, knowledge, archive and sdlc/
     # paths, the build-output junk rules, and the rules for sdlc/ and archive/). tools/workspace.py
     # reads it and nothing else spells the paths out: `paths` are the names code uses, and `map` is rendered into each
     # workspace's AGENTS.md (between its <!-- map --> markers, by `workspace rebuild` and `sdlc init`).
@@ -735,7 +735,7 @@ config:
       archive/:
         holds: "Retired drafts and copies, and each migration's list of moves."
 
-    # What rebuilds a workspace (`employmentcrew workspace files|verify|rebuild|apply`, crewkit.rebuild): `generate`
+    # What rebuilds a workspace (`employmentcrew workspace files|verify|rebuild|apply`, crewkit.workspace.rebuild): `generate`
     # names the functions that compute the derived files, in order; `files` names who writes every other file, first
     # match wins after the junk rules, then crewkit's base rules. A file templates/workspace/ holds needs no rule. A file no rule names fails
     # `workspace verify`, so a flow that starts writing a new kind of file adds its rule here.
@@ -760,7 +760,7 @@ config:
       - {path: "applications/*.md", kind: source, by: "apply flow: notes kept across postings"}
       - {path: "applications/*/", kind: source, by: "tailor, apply, outreach and pangram flows: one posting's materials, kept as sent"}
 
-    # Onboarding as an interview (crewkit.onboard): interviews/onboard.yaml asks what only the owner can say, its
+    # Onboarding as an interview (crewkit.interview.onboard): interviews/onboard.yaml asks what only the owner can say, its
     # output is `answers` in the workspace, and `workspace onboard` writes each answer into the field `writes` names
     # (file -> {field in the file: field in the answers}), keeping every comment; `workspace extract` reads them back.
     onboard:
@@ -805,7 +805,7 @@ config:
       # then the record is built from the base resume (`record import`), in a workspace with none yet
       after: [employmentcrew.tools.record:onboarded, employmentcrew.tools.record:linkedin_source]
 
-    # crewkit.rebuild: a folder is a started workspace once it holds state/workspace.yaml; `workspace resolve` reads these
+    # crewkit.workspace.rebuild: a folder is a started workspace once it holds state/workspace.yaml; `workspace resolve` reads these
     # fields and adds the job search's own (file_prefix, base_resume, the resumes at the top).
     workspace:
       resolve:
@@ -814,7 +814,7 @@ config:
         voice_directive: settings:voice_directive
       describe: employmentcrew.tools.workspace:describe_extra
 
-    # crewkit.questions (`employmentcrew questions ask|answer|file|withdraw|check`): what the crew still wants to know,
+    # crewkit.interview.questions (`employmentcrew questions ask|answer|file|withdraw|check`): what the crew still wants to know,
     # in the bank beside the facts each answer would fill; filed questions move to interviews/<date>.md.
     questions:
       store: facts
@@ -826,12 +826,12 @@ config:
       items: {list: roles, label: company, facts: facts}
       commands: {check: 'employmentcrew.tools.facts:check_command'}
 
-    # crewkit.mail (`employmentcrew mail`): the owner's mailbox over IMAP, with the inbox matcher's two legs over it.
+    # crewkit.workspace.mail (`employmentcrew mail`): the owner's mailbox over IMAP, with the inbox matcher's two legs over it.
     mail:
       commands: {pull: 'employmentcrew.tools.inbox:MAIL_PULL', check: 'employmentcrew.tools.inbox:MAIL_CHECK'}
 
   ui:
-    # The console: `employmentcrew console` serves this page over one workspace (crewkit.console, crewkit's
+    # The console: `employmentcrew console` serves this page over one workspace (crewkit.workspace.console, crewkit's
     # docs/console.md). Every label here is read by the owner, who may never have opened a terminal: write them in
     # their words, not the crew's commands. Paths are layout.yaml path names.
 

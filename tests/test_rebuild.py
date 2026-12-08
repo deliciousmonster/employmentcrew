@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 
 import yaml
-from crewkit import onboard, rebuild
+from crewkit.interview import onboard
+from crewkit.workspace import rebuild
 
 from employmentcrew.tools import tracker, workspace
 

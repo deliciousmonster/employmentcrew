@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.19.0 are
 the release tags' own messages.
 
+## 0.26.2 (2026-12-08)
+
+- crewkit 0.58.0: Claude Code only, fewer lines. `test_grow` drops its `crewkit tool add` test with the command; its lint tests stay.
+
 ## 0.26.1 (2026-12-08)
 
 - crewkit 0.57.0. Imports sit at the top of each module, except where the CLI or the guard keeps CrewAI off its path.
